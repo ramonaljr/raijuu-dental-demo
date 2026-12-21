@@ -19,11 +19,11 @@ import {
   FUNNEL_TIMELINE_OPTIONS,
   FUNNEL_VISIT_OPTIONS,
   buildSmsPreview,
-  buildWebhookPayload,
   scoreDentalLead,
   type CrmLead,
 } from "@/lib/vela-data";
-import { AutomationTrace } from "@/components/funnel/automation-trace";
+import { NextSteps } from "@/components/crm/next-steps";
+import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
 
 interface FunnelFlowProps {
   initialVisit?: string;
@@ -60,7 +60,7 @@ export function FunnelFlow({
       FUNNEL_VISIT_OPTIONS.some((o) => o.value === initialVisit)
         ? (initialVisit as string)
         : "routine-exam",
-    [initialVisit]
+    [initialVisit],
   );
 
   const validInsurance = useMemo(
@@ -68,7 +68,7 @@ export function FunnelFlow({
       FUNNEL_INSURANCE_OPTIONS.some((o) => o.value === initialInsurance)
         ? (initialInsurance as string)
         : "delta-ppo",
-    [initialInsurance]
+    [initialInsurance],
   );
 
   const [step, setStep] = useState(0);
@@ -85,12 +85,12 @@ export function FunnelFlow({
 
   const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-  const [payloadTimestamp, setPayloadTimestamp] = useState<string>(
-    "2026-12-21T16:30:00.000Z"
-  );
 
   useEffect(() => {
-    if (initialVisit && FUNNEL_VISIT_OPTIONS.some((o) => o.value === initialVisit)) {
+    if (
+      initialVisit &&
+      FUNNEL_VISIT_OPTIONS.some((o) => o.value === initialVisit)
+    ) {
       setVisitType(initialVisit);
     }
   }, [initialVisit]);
@@ -112,7 +112,7 @@ export function FunnelFlow({
         concern,
         timeline,
       }),
-    [visitType, insurance, concern, timeline]
+    [visitType, insurance, concern, timeline],
   );
 
   const selectedSlot = CHAIR_SLOTS.find((s) => s.id === selectedSlotId);
@@ -122,39 +122,8 @@ export function FunnelFlow({
 
   const smsPreview = useMemo(
     () => buildSmsPreview(firstName || "Claire", liveScore, selectedSlotLabel),
-    [firstName, liveScore, selectedSlotLabel]
+    [firstName, liveScore, selectedSlotLabel],
   );
-
-  const webhookPayload = useMemo(() => {
-    const base = buildWebhookPayload({
-      firstName: firstName || "Claire",
-      lastName: lastName || "Alvarez",
-      email: email || "claire.alvarez@example.com",
-      phone: phone || "(512) 555-0188",
-      visitType,
-      insurance,
-      concern,
-      timeline,
-      slotLabel: selectedSlotLabel,
-      score: liveScore,
-    });
-    return {
-      ...base,
-      timestamp: payloadTimestamp,
-    };
-  }, [
-    firstName,
-    lastName,
-    email,
-    phone,
-    visitType,
-    insurance,
-    concern,
-    timeline,
-    selectedSlotLabel,
-    liveScore,
-    payloadTimestamp,
-  ]);
 
   function handlePrefillSample() {
     setFirstName("Claire");
@@ -167,14 +136,14 @@ export function FunnelFlow({
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!firstName.trim() || !email.trim().includes("@") || !phone.trim()) {
-      setFormError("Please enter your first name, valid email, and phone number.");
+      setFormError(
+        "Please enter your first name, valid email, and phone number.",
+      );
       return;
     }
     setFormError(null);
     const id = `live-${Date.now()}`;
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-    const ts = new Date().toISOString();
-    setPayloadTimestamp(ts);
 
     const newLead: CrmLead = {
       id,
@@ -210,7 +179,7 @@ export function FunnelFlow({
     if (slot && submittedLeadId) {
       onSlotBooked(
         submittedLeadId,
-        `${slot.date} · ${slot.time} (${slot.provider})`
+        `${slot.date} · ${slot.time} (${slot.provider})`,
       );
     }
   }
@@ -229,53 +198,49 @@ export function FunnelFlow({
           {/* Estimate & Confirmation Summary */}
           <div className="rounded-[28px] border border-white/10 bg-charcoal-card p-6 text-pure sm:p-8 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-charcoal">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-[12px] font-semibold text-charcoal">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Live Submission Synced
+                Sent to the CRM
               </span>
-              <span className="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-inverse">
+              <span className="rounded-full border border-white/15 px-3 py-1 text-[12px] text-muted-inverse">
                 Score {liveScore.score}/99 · {liveScore.tier}
               </span>
             </div>
 
-            <h2 className="mt-5 font-serif text-3xl leading-[1.08] text-pure sm:text-4xl">
+            <h2 className="mt-5 font-medium tracking-[-0.035em] text-3xl leading-[1.08] text-pure sm:text-4xl">
               Your Treatment &amp;{" "}
-              <span className="italic text-lime">PPO Estimate</span> is ready,{" "}
+              <span className="text-lime">PPO Estimate</span> is ready,{" "}
               {firstName}.
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-inverse">
               {liveScore.summaryNote} We already added your profile to the live{" "}
-              <strong className="text-pure">Dental GHL CRM</strong> tab so you
-              can inspect the pipeline card, SMS thread, and webhook trace.
+              <strong className="text-pure">Dental CRM</strong> tab so you can
+              see the deal, the messages and the next steps.
             </p>
 
             {/* Numbers Strip */}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-inverse">
-                  Est. Total Fee
-                </p>
+                <p className="text-[12px] text-muted-inverse">Est. Total Fee</p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-pure">
                   ${liveScore.estimatedCaseValue.toLocaleString()}
                 </p>
               </div>
               <div className="rounded-2xl border border-lime/25 bg-lime/[0.06] p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-lime/90">
-                  Est. PPO Credit
-                </p>
+                <p className="text-[12px] text-lime/90">Est. PPO Credit</p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-lime">
                   −${liveScore.estimatedInsuranceSavings.toLocaleString()}
                 </p>
               </div>
               <div className="col-span-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:col-span-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-inverse">
+                <p className="text-[12px] text-muted-inverse">
                   Est. Patient Portion
                 </p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-pure">
                   ${liveScore.estimatedPatientPortion.toLocaleString()}
                 </p>
                 {liveScore.estimatedPatientPortion > 500 ? (
-                  <p className="mt-0.5 font-mono text-[10px] text-lime">
+                  <p className="mt-0.5 text-[12px] text-lime">
                     or ${liveScore.monthly0Apr}/mo (0% APR)
                   </p>
                 ) : null}
@@ -288,7 +253,7 @@ export function FunnelFlow({
                 onClick={() => onInspectCrm(submittedLeadId)}
                 className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-lime-hover"
               >
-                Inspect in GHL CRM
+                See it in the CRM
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
@@ -305,20 +270,20 @@ export function FunnelFlow({
           <div className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-pearl p-6 text-ink sm:p-7 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-charcoal px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lime">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-charcoal px-3 py-1 text-[12px] text-lime">
                   <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Hold a Chair Slot
                 </span>
-                <span className="font-mono text-[11px] text-muted-ink">
+                <span className="text-[12px] text-muted-ink">
                   {liveScore.recommendedChairDuration}
                 </span>
               </div>
-              <h3 className="mt-4 text-xl font-semibold tracking-tight text-ink">
+              <h3 className="mt-4 text-xl font-semibold text-ink">
                 Pick a preferred arrival time
               </h3>
               <p className="mt-1.5 text-sm text-muted-ink">
                 Clicking a slot promotes your lead directly to{" "}
-                <strong>Chair Booked</strong> inside the Dental GHL CRM.
+                <strong>Chair Booked</strong> inside the Dental CRM.
               </p>
 
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
@@ -348,7 +313,7 @@ export function FunnelFlow({
                         </p>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] ${
+                        className={`rounded-full px-2.5 py-1 text-[12px] ${
                           active
                             ? "bg-lime text-charcoal font-semibold"
                             : "bg-pearl text-ink"
@@ -365,22 +330,18 @@ export function FunnelFlow({
             {selectedSlot ? (
               <div className="mt-5 rounded-2xl border border-charcoal/10 bg-lime/40 px-4 py-3 text-xs font-medium text-charcoal">
                 Chair held for <strong>{selectedSlot.date}</strong> at{" "}
-                <strong>{selectedSlot.time}</strong> — CRM stage updated to{" "}
+                <strong>{selectedSlot.time}</strong>. CRM stage updated to{" "}
                 <strong>Chair Booked</strong>.
               </div>
             ) : (
               <p className="mt-5 text-xs text-muted-ink">
-                Illustrative concept demo — no real appointments are scheduled.
+                This is a demo, so no real appointments are scheduled.
               </p>
             )}
           </div>
         </div>
 
-        <AutomationTrace
-          payload={webhookPayload}
-          smsText={smsPreview}
-          patientName={`${firstName} ${lastName}`.trim()}
-        />
+        <NextSteps {...CRM_LOOK} name={firstName} message={smsPreview} />
       </div>
     );
   }
@@ -392,10 +353,10 @@ export function FunnelFlow({
         {/* Progress Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-ink">
+            <p className="text-[12px] text-muted-ink">
               Step {step + 1} of {STEPS.length} · New Patient Qualifier
             </p>
-            <h2 className="mt-1 font-serif text-2xl text-ink sm:text-3xl">
+            <h2 className="mt-1 font-medium tracking-[-0.035em] text-2xl text-ink sm:text-3xl">
               {step === 0
                 ? "What brings you in today?"
                 : step === 1
@@ -462,7 +423,10 @@ export function FunnelFlow({
                           }`}
                         >
                           {selected ? (
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <CheckCircle2
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                           ) : null}
                         </span>
                       </div>
@@ -474,7 +438,7 @@ export function FunnelFlow({
                         {option.sublabel}
                       </p>
                       <p
-                        className={`mt-3 font-mono text-[11px] tabular-nums ${
+                        className={`mt-3 text-[12px] tabular-nums ${
                           selected ? "text-lime" : "text-muted-ink"
                         }`}
                       >
@@ -528,7 +492,7 @@ export function FunnelFlow({
             {step === 2 ? (
               <div className="space-y-6">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-ink">
+                  <p className="text-[12px] text-muted-ink">
                     Primary goal or comfort note
                   </p>
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -545,7 +509,9 @@ export function FunnelFlow({
                               : "border-line bg-pearl/60 text-ink hover:border-charcoal/40"
                           }`}
                         >
-                          <p className="text-sm font-semibold">{option.label}</p>
+                          <p className="text-sm font-semibold">
+                            {option.label}
+                          </p>
                           <p
                             className={`mt-1 text-xs ${
                               selected ? "text-muted-inverse" : "text-muted-ink"
@@ -560,9 +526,7 @@ export function FunnelFlow({
                 </div>
 
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-ink">
-                    Ideal timing
-                  </p>
+                  <p className="text-[12px] text-muted-ink">Ideal timing</p>
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
                     {FUNNEL_TIMELINE_OPTIONS.map((option) => {
                       const selected = timeline === option.value;
@@ -577,7 +541,9 @@ export function FunnelFlow({
                               : "border-line bg-pearl/60 text-ink hover:border-charcoal/40"
                           }`}
                         >
-                          <p className="text-sm font-semibold">{option.label}</p>
+                          <p className="text-sm font-semibold">
+                            {option.label}
+                          </p>
                           <p
                             className={`mt-1 text-xs ${
                               selected ? "text-charcoal/80" : "text-muted-ink"
@@ -595,11 +561,18 @@ export function FunnelFlow({
 
             {/* STEP 4: Contact */}
             {step === 3 ? (
-              <form id="vela-funnel-form" onSubmit={handleSubmit} className="space-y-4">
+              <form
+                id="vela-funnel-form"
+                onSubmit={handleSubmit}
+                className="space-y-4"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-pearl px-4 py-3">
                   <div className="flex items-center gap-2 text-xs text-ink">
-                    <Sparkles className="h-4 w-4 shrink-0 text-charcoal" aria-hidden="true" />
-                    <span>Testing the live funnel → CRM sync?</span>
+                    <Sparkles
+                      className="h-4 w-4 shrink-0 text-charcoal"
+                      aria-hidden="true"
+                    />
+                    <span>Just trying it out?</span>
                   </div>
                   <button
                     type="button"
@@ -682,13 +655,15 @@ export function FunnelFlow({
                 </div>
 
                 {formError ? (
-                  <p className="text-xs font-medium text-red-700">{formError}</p>
+                  <p className="text-xs font-medium text-red-700">
+                    {formError}
+                  </p>
                 ) : null}
 
-                <p className="text-[11px] text-muted-ink">
-                  Demo mode only — submitting routes a simulated patient lead
-                  into the Dental GHL CRM tab right next to this form. Zero real
-                  SMS messages or PHI are stored.
+                <p className="text-[12px] text-muted-ink">
+                  This is a demo. Sending it adds a sample patient into the
+                  Dental CRM tab right next to this form. Zero real SMS messages
+                  or PHI are stored.
                 </p>
               </form>
             ) : null}
@@ -722,7 +697,7 @@ export function FunnelFlow({
               form="vela-funnel-form"
               className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-2.5 text-sm font-semibold text-charcoal transition-colors hover:bg-lime-hover"
             >
-              See Estimate &amp; Sync CRM
+              See my estimate
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
@@ -733,15 +708,13 @@ export function FunnelFlow({
       <aside className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-charcoal-card p-6 text-pure lg:col-span-4">
         <div>
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime">
-              Live Pre-Check
-            </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-pure">
+            <span className="text-[12px] text-lime">Live Pre-Check</span>
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] text-pure">
               {liveScore.tier}
             </span>
           </div>
 
-          <p className="mt-4 font-serif text-3xl text-pure">
+          <p className="mt-4 font-medium tracking-[-0.035em] text-3xl text-pure">
             {liveScore.visitLabel}
           </p>
           <p className="mt-1 text-xs text-muted-inverse">
@@ -751,24 +724,26 @@ export function FunnelFlow({
           <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-inverse">Est. case value</span>
-              <span className="font-mono font-medium tabular-nums text-pure">
+              <span className="font-medium tabular-nums text-pure">
                 ${liveScore.estimatedCaseValue.toLocaleString()}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-inverse">Est. PPO credit</span>
-              <span className="font-mono font-medium tabular-nums text-lime">
+              <span className="font-medium tabular-nums text-lime">
                 −${liveScore.estimatedInsuranceSavings.toLocaleString()}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-white/10 pt-3">
-              <span className="font-medium text-pure">Est. patient portion</span>
+              <span className="font-medium text-pure">
+                Est. patient portion
+              </span>
               <span className="font-sans text-xl font-semibold tabular-nums text-pure">
                 ${liveScore.estimatedPatientPortion.toLocaleString()}
               </span>
             </div>
             {liveScore.estimatedPatientPortion > 500 ? (
-              <p className="text-right font-mono text-[11px] text-lime">
+              <p className="text-right text-[12px] text-lime">
                 ≈ ${liveScore.monthly0Apr}/mo at 0% APR (12 mo)
               </p>
             ) : null}
@@ -786,11 +761,9 @@ export function FunnelFlow({
         </div>
 
         <div className="mt-6 border-t border-white/10 pt-4">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-mono uppercase tracking-[0.14em] text-muted-inverse">
-              Lead Priority Score
-            </span>
-            <span className="font-mono font-semibold tabular-nums text-lime">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="text-muted-inverse">Lead Priority Score</span>
+            <span className="font-semibold tabular-nums text-lime">
               {liveScore.score} / 99
             </span>
           </div>
@@ -798,7 +771,11 @@ export function FunnelFlow({
             <motion.div
               className="h-full rounded-full bg-lime"
               animate={{ width: `${liveScore.score}%` }}
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 260, damping: 28 }
+              }
             />
           </div>
         </div>

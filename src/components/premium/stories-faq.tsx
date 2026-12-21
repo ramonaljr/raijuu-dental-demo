@@ -41,7 +41,7 @@ export function StoriesFaq() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-xl text-center"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                   aria-hidden="true"
@@ -126,7 +126,7 @@ export function StoriesFaq() {
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             {/* Left Heading + Pearl Helper Box */}
             <div className="lg:col-span-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                   aria-hidden="true"
@@ -248,7 +248,7 @@ export function StoriesFaq() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                   aria-hidden="true"
@@ -272,7 +272,7 @@ export function StoriesFaq() {
                     <MapPin className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-ink">
+                    <p className="text-[12px] font-medium text-muted-ink">
                       Address
                     </p>
                     <p className="text-sm font-semibold text-ink">
@@ -289,7 +289,7 @@ export function StoriesFaq() {
                     <Clock className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-ink">
+                    <p className="text-[12px] font-medium text-muted-ink">
                       Opening hours
                     </p>
                     <p className="text-sm font-semibold text-ink">
@@ -307,7 +307,7 @@ export function StoriesFaq() {
                     <Phone className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-ink">
+                    <p className="text-[12px] font-medium text-muted-ink">
                       Phone
                     </p>
                     <a
@@ -362,7 +362,7 @@ export function StoriesFaq() {
                 className="aspect-[4/3] w-full object-cover object-center sm:aspect-[5/4]"
                 loading="lazy"
               />
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 font-mono text-[11px] font-semibold text-charcoal shadow-md">
+              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 font-mono text-[12px] font-semibold text-charcoal shadow-md">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 Suite 210 · Austin, TX
               </span>

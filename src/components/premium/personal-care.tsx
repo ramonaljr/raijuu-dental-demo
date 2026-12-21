@@ -68,7 +68,7 @@ export function PersonalCare() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5 lg:sticky lg:top-28"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                 aria-hidden="true"
@@ -112,8 +112,10 @@ export function PersonalCare() {
               return (
                 <motion.article
                   key={card.num}
-                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion ? false : { opacity: 0, filter: "blur(6px)" }
+                  }
+                  whileInView={{ opacity: 1, filter: "blur(0px)" }}
                   viewport={{ once: true, amount: "some" }}
                   transition={{
                     duration: 0.45,
@@ -121,16 +123,35 @@ export function PersonalCare() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   whileHover={reducedMotion ? undefined : { y: -3 }}
-                  className={`flex min-h-[195px] flex-col justify-between rounded-[24px] p-6 transition-shadow duration-300 ${
+                  onPointerMove={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty(
+                      "--mx",
+                      `${e.clientX - box.left}px`,
+                    );
+                    e.currentTarget.style.setProperty(
+                      "--my",
+                      `${e.clientY - box.top}px`,
+                    );
+                  }}
+                  className={`group/card relative isolate flex min-h-[195px] flex-col overflow-hidden justify-between rounded-[24px] p-6 transition-shadow duration-300 ${
                     isDark
                       ? "bg-charcoal text-pure shadow-[0_20px_48px_-24px_rgba(15,16,13,0.45)]"
                       : "border border-line bg-pearl/70 text-ink hover:border-line-strong hover:bg-pure"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 ${
+                      isDark
+                        ? "bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),rgba(221,242,71,0.22),transparent)]"
+                        : "bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),rgba(221,242,71,0.55),transparent)]"
+                    }`}
+                  />
                   <div className="flex items-start justify-between gap-3">
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-lime text-charcoal"
+                      className="inline-flex transition-transform duration-500 group-hover/card:-rotate-12 group-hover/card:scale-110 h-10 w-10 items-center justify-center rounded-full bg-lime text-charcoal"
                     >
                       <Icon className="h-4.5 w-4.5" />
                     </span>
@@ -183,7 +204,7 @@ export function PersonalCare() {
                   <h3 className="text-base font-semibold tracking-[-0.015em] text-ink">
                     {doc.name}
                   </h3>
-                  <span className="rounded-full bg-pure px-2.5 py-0.5 font-mono text-[10px] font-medium text-charcoal ring-1 ring-line">
+                  <span className="rounded-full bg-pure px-2.5 py-0.5 font-mono text-[12px] font-medium text-charcoal ring-1 ring-line">
                     {doc.credentials}
                   </span>
                 </div>
@@ -194,7 +215,7 @@ export function PersonalCare() {
                   {doc.specialties.map((spec) => (
                     <span
                       key={spec}
-                      className="rounded-full bg-pure px-2.5 py-0.5 text-[10.5px] font-medium text-ink"
+                      className="rounded-full bg-pure px-2.5 py-0.5 text-[12px] font-medium text-ink"
                     >
                       {spec}
                     </span>

@@ -4,12 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarCheck, LayoutDashboard } from "lucide-react";
-import {
-  CRM_INITIAL_LEADS,
-  CRM_STAGES,
-  type CrmLead,
-  type CrmStageId,
-} from "@/lib/vela-data";
+import { CRM_INITIAL_LEADS, type CrmLead } from "@/lib/vela-data";
 import { FunnelFlow } from "@/components/funnel/funnel-flow";
 import { CrmDashboard } from "@/components/funnel/crm-dashboard";
 
@@ -26,11 +21,11 @@ export function FunnelWorkspace() {
   const reduced = mounted && Boolean(rawReduced);
 
   const [view, setView] = useState<WorkspaceView>(
-    initialViewParam === "crm" ? "crm" : "funnel"
+    initialViewParam === "crm" ? "crm" : "funnel",
   );
   const [leads, setLeads] = useState<CrmLead[]>(CRM_INITIAL_LEADS);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(
-    CRM_INITIAL_LEADS[0]?.id ?? null
+    CRM_INITIAL_LEADS[0]?.id ?? null,
   );
   const [newBadgeCount, setNewBadgeCount] = useState(0);
 
@@ -68,8 +63,8 @@ export function FunnelWorkspace() {
                 },
               ],
             }
-          : lead
-      )
+          : lead,
+      ),
     );
   }
 
@@ -86,73 +81,17 @@ export function FunnelWorkspace() {
     }
   }
 
-  function handleAdvanceStage(leadId: string) {
-    const order = CRM_STAGES.map((s) => s.id);
-    setLeads((prev) =>
-      prev.map((lead) => {
-        if (lead.id !== leadId) return lead;
-        const idx = order.indexOf(lead.stage);
-        const nextStage = order[Math.min(order.length - 1, idx + 1)];
-        return { ...lead, stage: nextStage };
-      })
-    );
-  }
-
-  function handleSimulateLead(lead: CrmLead) {
-    setLeads((prev) => [lead, ...prev]);
-  }
-
-  function handleAutoPromoteLead(leadId: string, nextStage: CrmStageId) {
-    setLeads((prev) =>
-      prev.map((lead) =>
-        lead.id === leadId && lead.stage === "new-patient"
-          ? { ...lead, stage: nextStage }
-          : lead
-      )
-    );
-  }
-
-  function handleAppendMessage(
-    leadId: string,
-    sender: "patient" | "clinic" | "ai",
-    text: string
-  ) {
-    setLeads((prev) =>
-      prev.map((lead) =>
-        lead.id === leadId
-          ? {
-              ...lead,
-              messages: [
-                ...lead.messages,
-                {
-                  id: `${leadId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                  sender,
-                  text,
-                  time: "Just now",
-                },
-              ],
-            }
-          : lead
-      )
-    );
-  }
-
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
       {/* Intro + Spring layoutId Perspective Switcher */}
       <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-lime">
-            End-to-End Conversion &amp; Retention Engine
-          </p>
-          <h1 className="mt-2 font-serif text-4xl leading-[1.04] tracking-tight text-pure sm:text-5xl">
-            Patient Booking Funnel{" "}
-            <span className="italic text-lime">&amp; Dental GHL CRM.</span>
+        <div data-hide-in-crm className="max-w-2xl">
+          <h1 className="mt-2 font-medium tracking-[-0.035em] text-4xl leading-[1.04] text-pure sm:text-5xl">
+            Book a visit, then see it in the CRM.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-inverse sm:text-base">
-            Submit a new patient intake on the left—or switch straight to the
-            live command center to watch insurance pre-checks, chair holds, and
-            missed-call SMS replies fire in real time.
+            Fill in the form as a new patient. Your request shows up in the
+            Dental CRM tab.
           </p>
         </div>
 
@@ -167,7 +106,7 @@ export function FunnelWorkspace() {
             role="tab"
             aria-selected={view === "funnel"}
             onClick={() => handleSwitchView("funnel")}
-            className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-colors sm:flex-none sm:text-sm ${
+            className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2.5 sm:px-5 text-xs font-semibold transition-colors sm:flex-none sm:text-sm ${
               view === "funnel"
                 ? "text-charcoal"
                 : "text-muted-inverse hover:text-pure"
@@ -184,7 +123,10 @@ export function FunnelWorkspace() {
                 className="absolute inset-0 rounded-full bg-lime"
               />
             ) : null}
-            <CalendarCheck className="relative z-10 h-4 w-4" aria-hidden="true" />
+            <CalendarCheck
+              className="relative z-10 h-4 w-4 max-sm:hidden"
+              aria-hidden="true"
+            />
             <span className="relative z-10 whitespace-nowrap">
               Patient Booking Funnel
             </span>
@@ -195,7 +137,7 @@ export function FunnelWorkspace() {
             role="tab"
             aria-selected={view === "crm"}
             onClick={() => handleSwitchView("crm")}
-            className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-colors sm:flex-none sm:text-sm ${
+            className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2.5 sm:px-5 text-xs font-semibold transition-colors sm:flex-none sm:text-sm ${
               view === "crm"
                 ? "text-charcoal"
                 : "text-muted-inverse hover:text-pure"
@@ -212,12 +154,13 @@ export function FunnelWorkspace() {
                 className="absolute inset-0 rounded-full bg-lime"
               />
             ) : null}
-            <LayoutDashboard className="relative z-10 h-4 w-4" aria-hidden="true" />
-            <span className="relative z-10 whitespace-nowrap">
-              Dental GHL CRM
-            </span>
+            <LayoutDashboard
+              className="relative z-10 h-4 w-4 max-sm:hidden"
+              aria-hidden="true"
+            />
+            <span className="relative z-10 whitespace-nowrap">Dental CRM</span>
             {newBadgeCount > 0 ? (
-              <span className="relative z-10 ml-0.5 rounded-full bg-charcoal px-2 py-0.5 font-mono text-[10px] font-bold text-lime">
+              <span className="relative z-10 ml-0.5 rounded-full bg-charcoal px-2 py-0.5 font-mono text-[12px] font-bold text-lime">
                 +{newBadgeCount} New
               </span>
             ) : null}
@@ -252,12 +195,9 @@ export function FunnelWorkspace() {
           >
             <CrmDashboard
               leads={leads}
-              selectedLeadId={selectedLeadId}
-              onSelectLead={setSelectedLeadId}
-              onAdvanceStage={handleAdvanceStage}
-              onSimulateLead={handleSimulateLead}
-              onAutoPromoteLead={handleAutoPromoteLead}
-              onAppendMessage={handleAppendMessage}
+              setLeads={setLeads}
+              focusedLeadId={selectedLeadId}
+              onOpenFunnel={() => handleSwitchView("funnel")}
             />
           </motion.div>
         )}

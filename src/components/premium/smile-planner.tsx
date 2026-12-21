@@ -105,7 +105,7 @@ export function SmilePlanner() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto max-w-xl text-center"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                 aria-hidden="true"
@@ -166,7 +166,7 @@ export function SmilePlanner() {
                         {card.caption}
                       </span>
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] ${
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] ${
                           isSelected
                             ? "bg-lime text-charcoal"
                             : "bg-pearl text-muted-ink"
@@ -204,11 +204,11 @@ export function SmilePlanner() {
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div className="max-w-2xl">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal">
                         <CalendarClock className="h-3 w-3" aria-hidden="true" />
                         {activeStory.timeline} · {activeStory.visits}
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">
+                      <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-ink">
                         Clinical Summary
                       </span>
                     </div>
@@ -305,7 +305,7 @@ export function SmilePlanner() {
                 <div className="mt-8 rounded-[26px] border border-line bg-pure p-6 shadow-[0_24px_60px_-32px_rgba(15,16,13,0.16)] sm:p-8">
                   <div className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
+                      <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
                         Transparent Payment Estimator
                       </p>
                       <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
@@ -438,7 +438,7 @@ export function SmilePlanner() {
                     <div className="rounded-[22px] bg-charcoal p-5 text-pure sm:p-6 lg:col-span-5">
                       <div className="flex items-end justify-between gap-3">
                         <div>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-inverse">
+                          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-muted-inverse">
                             {financing12Mo
                               ? "Est. Monthly Payment"
                               : "Est. Patient Total"}
@@ -456,7 +456,7 @@ export function SmilePlanner() {
                             ) : null}
                           </div>
                         </div>
-                        <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] font-medium text-pure">
+                        <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[12px] font-medium text-pure">
                           {estimate.aprLabel}
                         </span>
                       </div>

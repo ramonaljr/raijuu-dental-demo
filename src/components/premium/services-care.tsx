@@ -77,7 +77,7 @@ export function ServicesCare() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-xl"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime-hover"
                   aria-hidden="true"
@@ -141,7 +141,7 @@ export function ServicesCare() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setFilter(tag)}
-                        className={`rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                        className={`rounded-full px-4 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                           selected
                             ? "bg-charcoal text-lime"
                             : "border border-line bg-pearl text-muted-ink hover:text-ink"
@@ -185,7 +185,7 @@ export function ServicesCare() {
                       loading="lazy"
                     />
                   </div>
-                  <span className="absolute left-3 top-3 rounded-full bg-pure/95 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-charcoal shadow-sm backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 rounded-full bg-pure/95 px-2.5 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-charcoal shadow-sm backdrop-blur-sm">
                     {service.tag}
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export function ServicesCare() {
                   <Phone className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-white/55">Call the clinic</p>
+                  <p className="text-[12px] text-white/55">Call the clinic</p>
                   <p className="font-mono text-sm font-semibold text-pure transition-colors group-hover:text-lime">
                     {BRAND.phone}
                   </p>
@@ -308,7 +308,7 @@ export function ServicesCare() {
                   <Mail className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-white/55">Email our team</p>
+                  <p className="text-[12px] text-white/55">Email our team</p>
                   <p className="truncate text-sm font-semibold text-pure transition-colors group-hover:text-lime">
                     {BRAND.email}
                   </p>
@@ -364,7 +364,7 @@ export function ServicesCare() {
 
                 <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <span className="inline-flex rounded-full bg-lime px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal">
+                    <span className="inline-flex rounded-full bg-lime px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal">
                       {activeService.tag}
                     </span>
                     <h3
@@ -388,7 +388,7 @@ export function ServicesCare() {
                 </div>
 
                 <div className="mt-6 rounded-[20px] border border-line bg-pearl p-5">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
+                  <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
                     Included at Vela
                   </p>
                   <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">

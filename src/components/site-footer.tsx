@@ -78,7 +78,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             <div>
               <h3
-                className={`font-mono text-[10px] font-medium uppercase tracking-[0.18em] ${
+                className={`font-mono text-[12px] font-medium uppercase tracking-[0.18em] ${
                   isLight ? "text-muted-ink" : "text-white/45"
                 }`}
               >
@@ -110,7 +110,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
 
             <div>
               <h3
-                className={`font-mono text-[10px] font-medium uppercase tracking-[0.18em] ${
+                className={`font-mono text-[12px] font-medium uppercase tracking-[0.18em] ${
                   isLight ? "text-muted-ink" : "text-white/45"
                 }`}
               >
@@ -138,7 +138,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
 
             <div className="col-span-2 sm:col-span-1">
               <h3
-                className={`font-mono text-[10px] font-medium uppercase tracking-[0.18em] ${
+                className={`font-mono text-[12px] font-medium uppercase tracking-[0.18em] ${
                   isLight ? "text-muted-ink" : "text-white/45"
                 }`}
               >
@@ -151,7 +151,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
               >
                 <li>
                   <span
-                    className={`block text-[11px] ${
+                    className={`block text-[12px] ${
                       isLight ? "text-muted-ink" : "text-white/45"
                     }`}
                   >
@@ -161,7 +161,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                 </li>
                 <li>
                   <span
-                    className={`block text-[11px] ${
+                    className={`block text-[12px] ${
                       isLight ? "text-muted-ink" : "text-white/45"
                     }`}
                   >
@@ -171,7 +171,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                 </li>
                 <li>
                   <span
-                    className={`block text-[11px] ${
+                    className={`block text-[12px] ${
                       isLight ? "text-muted-ink" : "text-white/45"
                     }`}
                   >

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Check, Clock, Phone, Smile } from "lucide-react";
 import { BRAND, MEDIA, ORVESSA_MARQUEE_ITEMS } from "@/lib/vela-data";
+import { HeadlineReveal } from "@/components/premium/headline-reveal";
 import { ScrollcraftMagnet } from "@/components/premium/scrollcraft-primitives";
 import {
   AsteriskBadge,
@@ -68,7 +69,7 @@ export function HeroClinic() {
             style={reducedMotion ? undefined : { y: badgeY }}
             className="relative z-10 flex flex-wrap items-center justify-between gap-3"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-charcoal/45 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-pure backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-charcoal/45 px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-pure backdrop-blur-md">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-lime"
                 aria-hidden="true"
@@ -88,17 +89,25 @@ export function HeroClinic() {
           {/* Bottom Content Row: Headline + Dual Pills + Frosted Dark Clinic Card */}
           <div className="relative z-10 mt-14 grid items-end gap-6 lg:mt-auto lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7 xl:col-span-8">
-              <motion.h1
-                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="max-w-3xl text-[2.35rem] font-semibold leading-[1.03] tracking-[-0.035em] text-pure sm:text-[3.35rem] lg:text-[4.15rem] xl:text-[4.55rem]"
-              >
-                Dental Care for a Healthier, More{" "}
+              <h1 className="max-w-4xl text-[2.6rem] font-medium leading-[1.02] tracking-[-0.045em] text-pure sm:text-[3.6rem] lg:text-[4.5rem] xl:text-[5.1rem]">
+                <HeadlineReveal
+                  text="Dental Care for a Healthier, More"
+                  y={6}
+                  blur={5}
+                  stagger={0.035}
+                  duration={0.5}
+                />{" "}
                 <em className="font-serif text-[1.1em] font-normal italic tracking-[-0.015em] text-lime">
-                  Confident Smile.
+                  <HeadlineReveal
+                    text="Confident Smile."
+                    y={6}
+                    blur={5}
+                    stagger={0.035}
+                    duration={0.5}
+                    delay={0.2}
+                  />
                 </em>
-              </motion.h1>
+              </h1>
 
               <motion.p
                 initial={reducedMotion ? false : { opacity: 0, y: 14 }}

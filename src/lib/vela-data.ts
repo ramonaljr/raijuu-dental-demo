@@ -16,7 +16,7 @@ export const BRAND = {
   shortName: "VELA DENTAL",
   tagline: "Dental Care for a Healthier, More Confident Smile.",
   description:
-    "Modern preventive, cosmetic, and restorative dentistry in Brookdale & Austin — calm appointments, 3D digital diagnostics, and transparent PPO insurance estimates.",
+    "Modern preventive, cosmetic, and restorative dentistry in Brookdale & Austin, calm appointments, 3D digital diagnostics, and transparent PPO insurance estimates.",
   city: "Brookdale & Austin, TX",
   address: "4208 Brookdale Blvd, Suite 210, Austin, TX 78756",
   phone: "(512) 555-0143",
@@ -74,7 +74,7 @@ export const DENTAL_SERVICES: DentalService[] = [
     image: MEDIA.servicePreventive,
     funnelVisitValue: "routine-exam",
     guideParagraphs: [
-      "Every new patient visit begins in a sunlit private suite rather than a rushed bay. Using a wand-sized 3D intraoral scanner, we capture a high-resolution map of your enamel, bite alignment, and gum health in under three minutes—no goopy impression trays required.",
+      "Every new patient visit begins in a sunlit private suite rather than a rushed bay. Using a wand-sized 3D intraoral scanner, we capture a high-resolution map of your enamel, bite alignment, and gum health in under three minutes, no goopy impression trays required.",
       "After a gentle ultrasonic cleaning calibrated to warm water temperature, your dentist reviews every high-definition image directly on the chairside monitor. We point out what is healthy first, flag anything worth monitoring early, and answer questions without sales pressure.",
       "Before you check out, our coordinator provides a written, itemized plan showing exact PPO insurance coverage and any optional preventive upgrades. Most major dental PPO plans cover routine exams and cleanings at 100%.",
     ],
@@ -102,7 +102,7 @@ export const DENTAL_SERVICES: DentalService[] = [
     guideParagraphs: [
       "Unlike harsh strip kits that irritate gum tissue and yield uneven tones, Vela Dental Studio pairs clinical-grade desensitizing barriers with a balanced whitening gel activated by cool blue-spectrum LED light.",
       "We begin by recording your baseline shade in natural daylight, isolating gums and lips with soft medical-grade protection, and running three gentle 15-minute lifting cycles while you relax with noise-canceling headphones or a streaming show.",
-      "You leave with custom nano-hydroxyapatite remineralizing trays for effortless touch-ups before weddings, portraits, or annual cleanings—keeping your enamel luminous without artificial chalkiness.",
+      "You leave with custom nano-hydroxyapatite remineralizing trays for effortless touch-ups before weddings, portraits, or annual cleanings, keeping your enamel luminous without artificial chalkiness.",
     ],
     highlights: [
       "Desensitizing mineral prep before every cycle",
@@ -121,13 +121,13 @@ export const DENTAL_SERVICES: DentalService[] = [
     startingPrice: 3800,
     startingPriceLabel: "From $158/mo (0% APR)",
     description:
-      "Discreet, custom-printed orthodontic aligners designed from your 3D scan—straightening crowding, spacing, and bite shifts with fewer office visits.",
+      "Discreet, custom-printed orthodontic aligners designed from your 3D scan, straightening crowding, spacing, and bite shifts with fewer office visits.",
     keyBenefit: "Preview your projected finished smile before committing to tray one.",
     image: MEDIA.heroClinic,
     funnelVisitValue: "clear-aligners",
     guideParagraphs: [
       "Our clear aligner workflow starts with a five-minute digital simulation showing week-by-week tooth movement and your projected final smile profile. You see how small, controlled adjustments align your bite long before ordering trays.",
-      "Trays are precision-trimmed along the natural gumline for nearly invisible daily wear and smooth comfort. Most patients check in every 8 to 10 weeks—or upload quick smartphone progress checks between studio visits.",
+      "Trays are precision-trimmed along the natural gumline for nearly invisible daily wear and smooth comfort. Most patients check in every 8 to 10 weeks, or upload quick smartphone progress checks between studio visits.",
       "Many PPO dental plans include lifetime orthodontic benefits that knock $1,000–$2,000 directly off the total fee. Our remaining balance qualifies for 12-month 0% in-house financing.",
     ],
     highlights: [
@@ -153,7 +153,7 @@ export const DENTAL_SERVICES: DentalService[] = [
     funnelVisitValue: "veneers",
     guideParagraphs: [
       "Great veneers never announce themselves. We design tooth proportions around your lip frame, facial midline, and natural enamel texture so friends simply notice you look refreshed and confident.",
-      "During your preview appointment, we test-drive a removable mock-up directly over your teeth—letting you photograph, speak, and live with the shape before any conservative enamel preparation takes place.",
+      "During your preview appointment, we test-drive a removable mock-up directly over your teeth, letting you photograph, speak, and live with the shape before any conservative enamel preparation takes place.",
       "Working directly with a boutique Austin master ceramist, every porcelain shell is individually tinted and micro-textured for stain resistance and decades of durable wear.",
     ],
     highlights: [
@@ -173,14 +173,14 @@ export const DENTAL_SERVICES: DentalService[] = [
     startingPrice: 3400,
     startingPriceLabel: "From $3,400 complete",
     description:
-      "3D CBCT-guided titanium or zirconia tooth replacement topped with a custom-milled ceramic crown—restoring natural bite force and jawbone health.",
+      "3D CBCT-guided titanium or zirconia tooth replacement topped with a custom-milled ceramic crown, restoring natural bite force and jawbone health.",
     keyBenefit: "Digitally guided placement engineered for faster, gentler recovery.",
     image: MEDIA.serviceImplants,
     funnelVisitValue: "implants",
     guideParagraphs: [
       "Replacing a missing tooth should feel predictable, not intimidating. Using cone-beam 3D imaging, we map nerve pathways and bone density to the sub-millimeter and print a custom surgical guide for pinpoint comfort.",
       "Most single-tooth placements take under an hour with local comfort numbing (or calm oral sedation if preferred). A breathable temporary keeps your smile natural while the implant bonds seamlessly with the jawbone.",
-      "Once healed, we mill a custom porcelain crown matched to neighboring enamel shade and contour—restoring full chewing strength without trimming adjacent healthy teeth.",
+      "Once healed, we mill a custom porcelain crown matched to neighboring enamel shade and contour, restoring full chewing strength without trimming adjacent healthy teeth.",
     ],
     highlights: [
       "3D CBCT surgical guide for minimal trauma",
@@ -199,13 +199,13 @@ export const DENTAL_SERVICES: DentalService[] = [
     startingPrice: 129,
     startingPriceLabel: "From $129 problem exam",
     description:
-      "Reserved daily blocks for chipped teeth, sudden toothaches, lost crowns, or swelling—focused on immediate relief and clear next steps today.",
+      "Reserved daily blocks for chipped teeth, sudden toothaches, lost crowns, or swelling, focused on immediate relief and clear next steps today.",
     keyBenefit: "Same-day diagnostic relief with calm, judgment-free urgent triage.",
     image: MEDIA.clinicLounge,
     funnelVisitValue: "emergency",
     guideParagraphs: [
       "Dental discomfort rarely waits for a convenient Tuesday. Every weekday we reserve dedicated urgent-care blocks so Austin patients experiencing pain, fracture, or a loose restoration can be seen the very same day.",
-      "Upon arrival, we prioritize comfort first—capturing a targeted digital X-ray of only the affected tooth, gently numbing acute pain, and explaining conservative save-the-tooth options with upfront pricing before any procedure begins.",
+      "Upon arrival, we prioritize comfort first, capturing a targeted digital X-ray of only the affected tooth, gently numbing acute pain, and explaining conservative save-the-tooth options with upfront pricing before any procedure begins.",
       "If you call after hours, our automated SMS triage line collects a quick summary and holds the earliest morning chair so you never sit refreshing voicemail.",
     ],
     highlights: [
@@ -407,7 +407,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     details: [
       "Private calm check-in lounge with herbal tea",
       "3D wand scan maps enamel & bite in 3 minutes",
-      "Live chairside screen review—no guessing",
+      "Live chairside screen review, no guessing",
     ],
   },
   {
@@ -522,7 +522,7 @@ export const PATIENT_REVIEWS: PatientReview[] = [
     date: "Verified Visit · 2 weeks ago",
     rating: 5,
     quote:
-      "I avoided dentists for four years out of sheer anxiety. Walking into Vela felt like a quiet design studio—Dr. Morales walked me through my 3D scan calmly, and there was zero pressure on anything.",
+      "I avoided dentists for four years out of sheer anxiety. Walking into Vela felt like a quiet design studio, Dr. Morales walked me through my 3D scan calmly, and there was zero pressure on anything.",
     avatar: MEDIA.patient1,
     initials: "HT",
     accentTone: "lime",
@@ -577,7 +577,7 @@ export const FAQS: FaqItem[] = [
     id: "faq-insurance",
     question: "Which dental insurance plans do you accept?",
     answer:
-      "We are in-network with Delta Dental PPO, Cigna PPO, Aetna PPO, MetLife PDP Plus, and Guardian PPO—and we file claims electronically for virtually all other out-of-network PPO plans. You receive a plain-English coverage estimate before any non-emergency treatment begins.",
+      "We are in-network with Delta Dental PPO, Cigna PPO, Aetna PPO, MetLife PDP Plus, and Guardian PPO, and we file claims electronically for virtually all other out-of-network PPO plans. You receive a plain-English coverage estimate before any non-emergency treatment begins.",
   },
   {
     id: "faq-first-visit",
@@ -601,13 +601,13 @@ export const FAQS: FaqItem[] = [
     id: "faq-financing",
     question: "Do you offer payment plans if I don't have insurance?",
     answer:
-      "Yes—self-pay patients receive transparent bundle rates plus access to our 12-month 0% APR financing on clear aligners, crowns, veneers, and implants. Routine exams start at $149 including digital X-rays and your 3D wellness scan.",
+      "Yes, self-pay patients receive transparent bundle rates plus access to our 12-month 0% APR financing on clear aligners, crowns, veneers, and implants. Routine exams start at $149 including digital X-rays and your 3D wellness scan.",
   },
   {
     id: "faq-demo",
     question: "Is Vela Dental Studio a real clinic or a concept demo?",
     answer:
-      "Vela Dental Studio is a fictional concept demo built to showcase how a modern dental practice pairs calm architectural branding with an interactive Smile Payment Planner, New Patient Booking Funnel, and automated Dental GHL CRM pipeline. No real bookings, SMS messages, or insurance checks are processed.",
+      "Vela Dental Studio is a fictional concept demo built to showcase how a modern dental practice pairs calm architectural branding with an interactive Smile Payment Planner, New Patient Booking Funnel, and automated Dental CRM pipeline. No real bookings, SMS messages, or insurance checks are processed.",
   },
 ];
 
@@ -914,7 +914,7 @@ export function buildWebhookPayload(params: {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                       DENTAL GHL CRM DASHBOARD SEED                        */
+/*                       DENTAL CRM DASHBOARD SEED                        */
 /* -------------------------------------------------------------------------- */
 
 export type CrmStageId =
@@ -1064,7 +1064,7 @@ export const CRM_INITIAL_LEADS: CrmLead[] = [
       {
         id: "m1",
         sender: "ai",
-        text: "Hi Noah! Good news—your Cigna PPO shows $1,500 lifetime ortho credit eligible toward Clear Aligners.",
+        text: "Hi Noah! Good news: your Cigna PPO shows $1,500 lifetime ortho credit eligible toward Clear Aligners.",
         time: "10:05 AM",
       },
       {
@@ -1128,7 +1128,7 @@ export const CRM_INITIAL_LEADS: CrmLead[] = [
       {
         id: "m3",
         sender: "clinic",
-        text: "Got you covered—we held our 3:15 PM urgent block today with Dr. Patel.",
+        text: "Got you covered. We held our 3:15 PM urgent block today with Dr. Patel.",
         time: "9:14 AM",
       },
     ],
@@ -1195,7 +1195,7 @@ export const CRM_SIMULATED_LEADS: Omit<CrmLead, "id" | "createdAt">[] = [
       {
         id: "sim-1",
         sender: "ai",
-        text: "Hi Daniel! Sorry we missed your call at Vela Dental Studio. How can we help—checkup, aligners, or urgent pain?",
+        text: "Hi Daniel! Sorry we missed your call at Vela Dental Studio. How can we help? Checkup, aligners, or urgent pain?",
         time: "Just now",
       },
       {
@@ -1241,7 +1241,7 @@ export const CRM_SIMULATED_LEADS: Omit<CrmLead, "id" | "createdAt">[] = [
       {
         id: "sim-1",
         sender: "ai",
-        text: "Hi Omar—urgent alert received. Our front desk is checking your Cigna PPO and holding our next emergency block today.",
+        text: "Hi Omar, urgent alert received. Our front desk is checking your Cigna PPO and holding our next emergency block today.",
         time: "Just now",
       },
     ],
@@ -1294,7 +1294,7 @@ export const ORVESSA_SERVICES: OrvessaService[] = [
     funnelVisitValue: "routine-exam",
     guideParagraphs: [
       "Every checkup takes place in a sunlit private suite rather than a rushed bay. Using a wand-sized 3D intraoral scanner, we map enamel, bite alignment, and gum health in minutes with zero goopy trays.",
-      "After a gentle warm-water ultrasonic cleaning, your dentist walks through crisp chairside imagery in plain language—highlighting what is healthy first and flagging anything worth watching early.",
+      "After a gentle warm-water ultrasonic cleaning, your dentist walks through crisp chairside imagery in plain language, highlighting what is healthy first and flagging anything worth watching early.",
       "Most major PPO plans cover routine preventive visits at 100%. Self-pay patients receive an upfront bundled rate including low-dose digital X-rays and a wellness scan.",
     ],
     highlights: [
@@ -1319,7 +1319,7 @@ export const ORVESSA_SERVICES: OrvessaService[] = [
     imageZoom: "scale-[1.28] origin-[50%_72%]",
     funnelVisitValue: "whitening",
     guideParagraphs: [
-      "We pair soothing desensitizing barriers with a balanced whitening gel activated by cool-spectrum LED light—lifting up to six natural shades in one calm studio session.",
+      "We pair soothing desensitizing barriers with a balanced whitening gel activated by cool-spectrum LED light, lifting up to six natural shades in one calm studio session.",
       "Your baseline shade is matched in natural daylight so results look luminous and authentic, never chalky or overly artificial.",
       "Take-home nano-hydroxyapatite remineralizing trays are included for gentle touch-ups before weddings, portraits, or annual cleanings.",
     ],
@@ -1346,7 +1346,7 @@ export const ORVESSA_SERVICES: OrvessaService[] = [
     guideParagraphs: [
       "Using cone-beam 3D imaging, we map nerve pathways and bone density to the sub-millimeter and print a custom surgical guide for pinpoint comfort and predictable recovery.",
       "Single-tooth placement typically takes under an hour with local comfort numbing (or optional mild sedation). A natural-looking temporary preserves your smile while healing completes.",
-      "Your final ceramic crown is custom-milled and shade-matched to neighboring teeth—restoring full bite strength without trimming healthy adjacent enamel.",
+      "Your final ceramic crown is custom-milled and shade-matched to neighboring teeth, restoring full bite strength without trimming healthy adjacent enamel.",
     ],
     highlights: [
       "3D CBCT surgical guide for minimal trauma",
@@ -1369,7 +1369,7 @@ export const ORVESSA_SERVICES: OrvessaService[] = [
     imagePosition: "object-[72%_45%]",
     funnelVisitValue: "emergency",
     guideParagraphs: [
-      "Modern endodontic care feels calm and predictable—similar in comfort to placing a routine filling. Thorough topical pre-numbing and gentle local anesthesia ensure you stay relaxed throughout.",
+      "Modern endodontic care feels calm and predictable, similar in comfort to placing a routine filling. Thorough topical pre-numbing and gentle local anesthesia ensure you stay relaxed throughout.",
       "Using high-magnification illumination and digital radiography, we carefully remove inflamed tissue, disinfect the root canals, and seal the tooth to prevent future sensitivity.",
       "Preserving your natural tooth structure helps maintain jaw alignment and chewing comfort for decades to come.",
     ],

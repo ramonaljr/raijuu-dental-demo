@@ -13,11 +13,15 @@ export default function FunnelPage() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
-            <Link href="/" className="shrink-0" aria-label="Back to Vela Dental Studio">
+            <Link
+              href="/"
+              className="shrink-0"
+              aria-label="Back to Vela Dental Studio"
+            >
               <VelaLogo tone="light" />
             </Link>
-            <span className="hidden rounded-full border border-lime/35 bg-lime/10 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-lime sm:inline-flex">
-              Funnel + Dental GHL CRM Demo
+            <span className="hidden rounded-full border border-lime/35 bg-lime/10 px-3 py-1 font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-lime sm:inline-flex">
+              Funnel + Dental CRM Demo
             </span>
           </div>
 
