@@ -12,17 +12,16 @@ import {
 import { BRAND } from "@/lib/vela-data";
 
 const NAV_LINKS = [
+  { id: "home", href: "#home", label: "Home" },
+  { id: "about", href: "#about", label: "About Us" },
   { id: "services", href: "#services", label: "Services" },
-  { id: "smile-planner", href: "#smile-planner", label: "Smile Planner" },
-  { id: "experience", href: "#experience", label: "Experience" },
-  { id: "journey", href: "#journey", label: "First Visit" },
   { id: "reviews", href: "#reviews", label: "Reviews" },
-  { id: "faq", href: "#faq", label: "FAQ" },
+  { id: "contact", href: "#contact", label: "Contact" },
 ] as const;
 
 export function PremiumNav() {
   const reducedMotion = useSafeReducedMotion();
-  const [activeId, setActiveId] = useState<string>("services");
+  const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -35,7 +34,7 @@ export function PremiumNav() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 18);
+      setScrolled(window.scrollY > 14);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -59,7 +58,7 @@ export function PremiumNav() {
         }
       },
       {
-        rootMargin: "-25% 0px -55% 0px",
+        rootMargin: "-22% 0px -55% 0px",
         threshold: [0.1, 0.25, 0.5],
       }
     );
@@ -85,19 +84,20 @@ export function PremiumNav() {
           : "border-b border-transparent bg-pure/95 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <a
+          href="#home"
+          onClick={() => setActiveId("home")}
           className="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
           aria-label="Vela Dental Studio home"
         >
-          <VelaLogo tone="dark" />
-        </Link>
+          <VelaLogo tone="dark" compact />
+        </a>
 
-        {/* Center Scrollspy Pill Navigation */}
+        {/* Clean Orvessa 5-Link Editorial Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-0.5 rounded-full border border-line bg-pearl/90 p-1 lg:flex"
+          className="hidden items-center gap-7 lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.id;
@@ -106,25 +106,25 @@ export function PremiumNav() {
                 key={link.id}
                 href={link.href}
                 onClick={() => setActiveId(link.id)}
-                className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
-                  isActive ? "text-pure" : "text-muted-ink hover:text-ink"
+                className={`relative py-1 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                  isActive ? "text-ink" : "text-muted-ink hover:text-ink"
                 }`}
               >
+                {link.label}
                 {isActive ? (
                   <motion.span
-                    layoutId={reducedMotion ? undefined : "nav-scrollspy-pill"}
-                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-charcoal shadow-sm"
+                    layoutId={reducedMotion ? undefined : "nav-active-underline"}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-charcoal"
                     aria-hidden="true"
                   />
                 ) : null}
-                <span className="relative z-10">{link.label}</span>
               </a>
             );
           })}
         </nav>
 
-        {/* Right Primary CTA + Mobile Toggle */}
+        {/* Right Jet-Black Pill CTA + Mobile Toggle */}
         <div className="flex items-center gap-2.5">
           <Link
             href="/funnel"
@@ -155,10 +155,12 @@ export function PremiumNav() {
         </div>
       </div>
 
-      {/* 2px Lime Scroll Progress Bar */}
+      {/* Subtle 2px electric-lime scroll progress indicator */}
       <motion.div
         aria-hidden="true"
-        className="h-[2px] w-full origin-left bg-lime"
+        className={`h-[2px] w-full origin-left bg-lime transition-opacity duration-200 ${
+          scrolled ? "opacity-100" : "opacity-0"
+        }`}
         style={{ scaleX: reducedMotion ? 0 : smoothProgress }}
       />
 

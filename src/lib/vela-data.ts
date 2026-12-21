@@ -1247,3 +1247,278 @@ export const CRM_SIMULATED_LEADS: Omit<CrmLead, "id" | "createdAt">[] = [
     ],
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/*                     ORVESSA 10-SECTION PREMIUM EXPORTS                     */
+/* -------------------------------------------------------------------------- */
+
+export const ORVESSA_MARQUEE_ITEMS = [
+  "Dental Hygiene",
+  "Teeth Whitening",
+  "Dental Implants",
+  "Root Canal Treatment",
+  "Tooth Extraction",
+  "Cosmetic Dentistry",
+] as const;
+
+export interface OrvessaService {
+  id: string;
+  tag: "PREVENTIVE" | "COSMETIC" | "RESTORATIVE" | "ORAL SURGERY";
+  title: string;
+  shortTitle: string;
+  ctaLabel: string;
+  duration: string;
+  startingPriceLabel: string;
+  description: string;
+  image: string;
+  imagePosition?: string;
+  imageZoom?: string;
+  funnelVisitValue: string;
+  guideParagraphs: string[];
+  highlights: string[];
+}
+
+export const ORVESSA_SERVICES: OrvessaService[] = [
+  {
+    id: "general-dentistry",
+    tag: "PREVENTIVE",
+    title: "General Dentistry",
+    shortTitle: "General Exam",
+    ctaLabel: "Explore General Dentistry",
+    duration: "50 min",
+    startingPriceLabel: "From $149 (or $0 w/ PPO)",
+    description:
+      "Routine examinations, professional cleaning, and preventive care to support long-term oral health.",
+    image: MEDIA.servicePreventive,
+    imagePosition: "object-center",
+    funnelVisitValue: "routine-exam",
+    guideParagraphs: [
+      "Every checkup takes place in a sunlit private suite rather than a rushed bay. Using a wand-sized 3D intraoral scanner, we map enamel, bite alignment, and gum health in minutes with zero goopy trays.",
+      "After a gentle warm-water ultrasonic cleaning, your dentist walks through crisp chairside imagery in plain language—highlighting what is healthy first and flagging anything worth watching early.",
+      "Most major PPO plans cover routine preventive visits at 100%. Self-pay patients receive an upfront bundled rate including low-dose digital X-rays and a wellness scan.",
+    ],
+    highlights: [
+      "Radiation-free 3D digital wellness scan",
+      "Warm-water ultrasonic gentle cleaning",
+      "Written PPO coverage breakdown same day",
+      "Oral cancer & TMJ alignment screening",
+    ],
+  },
+  {
+    id: "teeth-whitening",
+    tag: "COSMETIC",
+    title: "Teeth Whitening",
+    shortTitle: "Whitening",
+    ctaLabel: "Explore Teeth Whitening",
+    duration: "60 min",
+    startingPriceLabel: "From $495",
+    description:
+      "A smile-brightening treatment planned around your teeth, sensitivity comfort, and natural shade goals.",
+    image: MEDIA.serviceWhitening,
+    imagePosition: "object-[50%_72%]",
+    imageZoom: "scale-[1.28] origin-[50%_72%]",
+    funnelVisitValue: "whitening",
+    guideParagraphs: [
+      "We pair soothing desensitizing barriers with a balanced whitening gel activated by cool-spectrum LED light—lifting up to six natural shades in one calm studio session.",
+      "Your baseline shade is matched in natural daylight so results look luminous and authentic, never chalky or overly artificial.",
+      "Take-home nano-hydroxyapatite remineralizing trays are included for gentle touch-ups before weddings, portraits, or annual cleanings.",
+    ],
+    highlights: [
+      "Desensitizing mineral prep before every cycle",
+      "Natural-daylight custom shade mapping",
+      "Includes take-home touch-up tray kit",
+      "Safe for sensitive teeth & enamel",
+    ],
+  },
+  {
+    id: "dental-implants",
+    tag: "RESTORATIVE",
+    title: "Dental Implants",
+    shortTitle: "Implants",
+    ctaLabel: "Explore Dental Implants",
+    duration: "Guided 3D",
+    startingPriceLabel: "From $3,400 complete",
+    description:
+      "A carefully planned option for replacing missing teeth and restoring confident everyday function.",
+    image: MEDIA.serviceImplants,
+    imagePosition: "object-center",
+    funnelVisitValue: "implants",
+    guideParagraphs: [
+      "Using cone-beam 3D imaging, we map nerve pathways and bone density to the sub-millimeter and print a custom surgical guide for pinpoint comfort and predictable recovery.",
+      "Single-tooth placement typically takes under an hour with local comfort numbing (or optional mild sedation). A natural-looking temporary preserves your smile while healing completes.",
+      "Your final ceramic crown is custom-milled and shade-matched to neighboring teeth—restoring full bite strength without trimming healthy adjacent enamel.",
+    ],
+    highlights: [
+      "3D CBCT surgical guide for minimal trauma",
+      "Biocompatible titanium or zirconia options",
+      "Custom shade-matched porcelain final crown",
+      "Transparent bundled fee incl. abutment & crown",
+    ],
+  },
+  {
+    id: "root-canal",
+    tag: "RESTORATIVE",
+    title: "Root Canal Treatment",
+    shortTitle: "Root Canal",
+    ctaLabel: "Explore Root Canal",
+    duration: "60–75 min",
+    startingPriceLabel: "Est. $950 (PPO eligible)",
+    description:
+      "Gentle treatment designed to address infection inside a tooth and help preserve your natural smile.",
+    image: MEDIA.heroClinic,
+    imagePosition: "object-[72%_45%]",
+    funnelVisitValue: "emergency",
+    guideParagraphs: [
+      "Modern endodontic care feels calm and predictable—similar in comfort to placing a routine filling. Thorough topical pre-numbing and gentle local anesthesia ensure you stay relaxed throughout.",
+      "Using high-magnification illumination and digital radiography, we carefully remove inflamed tissue, disinfect the root canals, and seal the tooth to prevent future sensitivity.",
+      "Preserving your natural tooth structure helps maintain jaw alignment and chewing comfort for decades to come.",
+    ],
+    highlights: [
+      "Comfort-first pre-numbing & quiet acoustics",
+      "Targeted low-dose digital diagnostics",
+      "Designed to save your natural tooth",
+      "Same-day urgent relief blocks held daily",
+    ],
+  },
+  {
+    id: "tooth-extraction",
+    tag: "ORAL SURGERY",
+    title: "Tooth Extraction",
+    shortTitle: "Extraction",
+    ctaLabel: "Explore Tooth Extraction",
+    duration: "45 min",
+    startingPriceLabel: "From $245",
+    description:
+      "Gentle, considered care when a tooth cannot be preserved, with clear comfort and recovery steps.",
+    image: MEDIA.serviceImplants,
+    imagePosition: "object-[16%_42%]",
+    imageZoom: "scale-[1.42] origin-[16%_42%]",
+    funnelVisitValue: "emergency",
+    guideParagraphs: [
+      "When a severely damaged or wisdom tooth cannot be safely saved, we walk through every image clearly first and discuss gentle removal alongside future replacement options if needed.",
+      "Atraumatic techniques protect surrounding bone and gum tissue, making healing noticeably smoother and reducing post-visit swelling.",
+      "You leave with printed and texted aftercare check-ins, plus direct SMS access to our Austin clinical desk if any question arises while recovering.",
+    ],
+    highlights: [
+      "Atraumatic bone-preserving technique",
+      "Local comfort numbing & optional calm sedation",
+      "Clear post-visit recovery instructions via SMS",
+      "Future implant or bridge planning included",
+    ],
+  },
+  {
+    id: "cosmetic-dentistry",
+    tag: "COSMETIC",
+    title: "Cosmetic Dentistry",
+    shortTitle: "Cosmetic Care",
+    ctaLabel: "Explore Cosmetic Dentistry",
+    duration: "2 visits",
+    startingPriceLabel: "From $158/mo (0% APR)",
+    description:
+      "Personalized options including clear aligners and porcelain veneers to help you feel confident smiling.",
+    image: MEDIA.patient1,
+    imagePosition: "object-[50%_72%]",
+    funnelVisitValue: "veneers",
+    guideParagraphs: [
+      "Cosmetic dentistry at Vela begins with facial harmony and enamel preservation. Whether straightening spacing with clear aligners or crafting ultra-thin porcelain veneers, every detail stays unmistakably yours.",
+      "Before finalizing any shape, you preview a digital simulation or removable in-mouth mock-up in natural light so there are zero surprises.",
+      "Flexible 12-month 0% APR plans and PPO orthodontic credits make long-lasting smile refinements approachable and transparent.",
+    ],
+    highlights: [
+      "Live 3D preview or trial mock-up first",
+      "Conservative, enamel-preserving prep",
+      "Clear aligners & master-layered veneers",
+      "12-month 0% APR transparent financing",
+    ],
+  },
+];
+
+export interface SmileStoryCard {
+  id: "whitening" | "aligners" | "veneers" | "implant";
+  title: string;
+  tag: string;
+  caption: string;
+  image: string;
+  imagePosition: string;
+  timeline: string;
+  visits: string;
+  summary: string;
+  outcomes: string[];
+  funnelVisitValue: string;
+}
+
+export const SMILE_STORY_CARDS: SmileStoryCard[] = [
+  {
+    id: "whitening",
+    title: "Whitening Refresh",
+    tag: "1-Hour Visit",
+    caption: "Whitening Refresh",
+    image: MEDIA.serviceWhitening,
+    imagePosition: "object-[50%_68%]",
+    timeline: "60 minutes",
+    visits: "1 studio visit",
+    summary:
+      "Balanced LED brightening paired with desensitizing hydroxyapatite minerals to gently lift everyday coffee and tea staining while preserving natural translucency.",
+    outcomes: [
+      "Up to 4–6 natural shade lift",
+      "Desensitizing mineral enamel seal",
+      "Take-home touch-up trays included",
+    ],
+    funnelVisitValue: "whitening",
+  },
+  {
+    id: "implant",
+    title: "Restorative Care",
+    tag: "CBCT Guided",
+    caption: "Restorative Care",
+    image: MEDIA.serviceImplants,
+    imagePosition: "object-[26%_45%]",
+    timeline: "3–4 months",
+    visits: "3 guided visits",
+    summary:
+      "3D CBCT-planned titanium implant and custom-milled ceramic crown designed to blend invisibly alongside natural teeth and protect surrounding bone.",
+    outcomes: [
+      "Sub-millimeter 3D surgical guide",
+      "Custom shade-matched ceramic crown",
+      "PPO major restorative eligible",
+    ],
+    funnelVisitValue: "implants",
+  },
+  {
+    id: "aligners",
+    title: "Smile Alignment",
+    tag: "Clear Trays",
+    caption: "Smile Alignment",
+    image: MEDIA.doctor2,
+    imagePosition: "object-[50%_28%]",
+    timeline: "8–12 months",
+    visits: "4–6 check-ins",
+    summary:
+      "Discreet custom-trimmed aligners plotted from a radiation-free 3D scan, refining mild crowding and bite balance with fewer in-clinic visits.",
+    outcomes: [
+      "Digital outcome preview before tray one",
+      "Includes finishing whitening kit",
+      "Up to $1,500 PPO ortho credit eligible",
+    ],
+    funnelVisitValue: "clear-aligners",
+  },
+  {
+    id: "veneers",
+    title: "Cosmetic Detail",
+    tag: "Custom Ceramic",
+    caption: "Cosmetic Detail",
+    image: MEDIA.servicePreventive,
+    imagePosition: "object-[46%_18%]",
+    timeline: "2–3 weeks",
+    visits: "2 visits + trial",
+    summary:
+      "Chairside shade planning and removable trial mock-ups crafted with master Austin ceramists to harmonize worn edges, small chips, and symmetry.",
+    outcomes: [
+      "Try-on mock-up approved in daylight",
+      "Conservative enamel-preserving design",
+      "Hand-layered natural light reflection",
+    ],
+    funnelVisitValue: "veneers",
+  },
+];
+

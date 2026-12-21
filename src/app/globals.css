@@ -4,24 +4,24 @@
   /* Orvessa Dental Studio Palette */
   --color-canvas: #ffffff;
   --color-pure: #ffffff;
-  --color-pearl: #f5f5f0;
-  --color-surface: #f5f5f0;
-  --color-stone: #ecece5;
-  --color-line: #e8e8e1;
-  --color-line-strong: #d6d6cd;
+  --color-pearl: #f3f3ef;
+  --color-surface: #f3f3ef;
+  --color-stone: #e9e9e2;
+  --color-line: #e4e4dc;
+  --color-line-strong: #d1d1c8;
 
-  --color-ink: #111312;
-  --color-charcoal: #111312;
-  --color-charcoal-elevated: #1a1d1b;
-  --color-charcoal-card: #161917;
-  --color-muted-ink: #5c615d;
-  --color-muted-inverse: #a9b0ab;
+  --color-ink: #0f100d;
+  --color-charcoal: #0f100d;
+  --color-charcoal-elevated: #171915;
+  --color-charcoal-card: #141612;
+  --color-muted-ink: #5a5e59;
+  --color-muted-inverse: #a6aba5;
 
   --color-lime: #ddf247;
-  --color-lime-hover: #c8de2e;
+  --color-lime-hover: #cde32f;
   --color-lime-soft: #f2f9b8;
   --color-lime-glow: rgba(221, 242, 71, 0.16);
-  --color-sage-deep: #252b27;
+  --color-sage-deep: #242925;
 
   /* Typography */
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -33,22 +33,22 @@
   html {
     scroll-behavior: smooth;
     background-color: #ffffff;
-    color: #111312;
+    color: #0f100d;
   }
 
   body {
     background-color: #ffffff;
-    color: #111312;
+    color: #0f100d;
     overflow-x: clip;
   }
 
   ::selection {
     background-color: #ddf247;
-    color: #111312;
+    color: #0f100d;
   }
 }
 
-/* Subtle architectural grid overlay for dark charcoal surfaces (CRM & Footer) */
+/* Subtle architectural grid overlay for dark charcoal surfaces (CRM) */
 .vela-grid-dark {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -58,45 +58,38 @@
 
 /* Soft dotted editorial texture for pearl bands */
 .vela-dots-light {
-  background-image: radial-gradient(rgba(17, 19, 18, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 16, 13, 0.07) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-/* Custom range slider styled for Orvessa Smile Planner & Payment controls */
-input[type="range"].vela-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: #e8e8e1;
-  outline: none;
+/* Seamless electric-lime kinetic marquee ribbon */
+@keyframes vela-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-input[type="range"].vela-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #111312;
-  border: 3px solid #ddf247;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(17, 19, 18, 0.2);
+.vela-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vela-marquee 30s linear infinite;
 }
 
-input[type="range"].vela-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #111312;
-  border: 3px solid #ddf247;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(17, 19, 18, 0.2);
+.vela-marquee-wrap:hover .vela-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .vela-marquee-track {
+    animation: none !important;
+    transform: none !important;
   }
 
   *,

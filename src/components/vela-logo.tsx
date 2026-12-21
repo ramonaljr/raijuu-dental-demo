@@ -1,12 +1,14 @@
 interface VelaLogoProps {
   tone?: "dark" | "light";
   showSubtitle?: boolean;
+  compact?: boolean;
   className?: string;
 }
 
 export function VelaLogo({
   tone = "dark",
   showSubtitle = false,
+  compact = false,
   className = "",
 }: VelaLogoProps) {
   const isLight = tone === "light";
@@ -15,14 +17,16 @@ export function VelaLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <span
         aria-hidden="true"
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-charcoal"
+        className={`inline-flex shrink-0 items-center justify-center rounded-full bg-lime text-charcoal ${
+          compact ? "h-6 w-6" : "h-7 w-7"
+        }`}
       >
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className="h-3.5 w-3.5"
+          className={compact ? "h-3 w-3" : "h-3.5 w-3.5"}
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="2.7"
           strokeLinecap="round"
         >
           <line x1="12" y1="4" x2="12" y2="20" />
@@ -32,11 +36,13 @@ export function VelaLogo({
       </span>
       <span className="flex flex-col leading-none">
         <span
-          className={`font-sans text-[13px] font-bold tracking-[0.22em] uppercase ${
-            isLight ? "text-pure" : "text-ink"
-          }`}
+          className={`font-sans font-bold uppercase ${
+            compact
+              ? "text-[15px] tracking-[0.18em]"
+              : "text-[13px] tracking-[0.22em]"
+          } ${isLight ? "text-pure" : "text-ink"}`}
         >
-          Vela Dental
+          {compact ? "VELA" : "Vela Dental"}
         </span>
         {showSubtitle ? (
           <span
