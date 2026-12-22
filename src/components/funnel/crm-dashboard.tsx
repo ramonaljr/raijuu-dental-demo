@@ -1,16 +1,14 @@
 "use client";
 
 import { CrmShell } from "@/components/crm/crm-shell";
-import type { CrmConfig, CrmProps, MessageRole } from "@/components/crm/types";
+import { day } from "@/components/crm/store";
+import type { CrmConfig, CrmProps } from "@/components/crm/types";
 import {
   CRM_SIMULATED_LEADS,
   CRM_STAGES,
+  FUNNEL_INSURANCE_OPTIONS,
   type CrmLead,
-  type CrmStageId,
 } from "@/lib/vela-data";
-
-const newId = (id: string) =>
-  `${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
 const ODDS = [0.1, 0.35, 0.65, 0.85];
 
@@ -84,6 +82,165 @@ const CONFIG: CrmConfig<CrmLead> = {
         "Yes, you can spread the cost over 12 months. We go through the numbers before any treatment.",
     },
   ],
+  fields: [
+    {
+      id: "insurance",
+      label: "Insurance",
+      type: "choice",
+      options: FUNNEL_INSURANCE_OPTIONS.map((o) => o.label),
+    },
+    { id: "cover", label: "Estimated cover", type: "money" },
+    { id: "lastVisit", label: "Last visit", type: "date" },
+    { id: "allergies", label: "Allergies", type: "text" },
+    { id: "nervous", label: "Nervous patient", type: "yesno" },
+  ],
+  objects: [
+    {
+      id: "plans",
+      label: "Treatment plans",
+      single: "Treatment plan",
+      fields: [
+        { id: "name", label: "Treatment", type: "text" },
+        {
+          id: "status",
+          label: "Status",
+          type: "choice",
+          options: ["Drafted", "Shared", "Accepted", "In treatment", "Done"],
+        },
+        { id: "tooth", label: "Tooth", type: "text" },
+        { id: "fee", label: "Fee", type: "money" },
+        { id: "insurer", label: "Insurance pays", type: "money" },
+        {
+          id: "dentist",
+          label: "Dentist",
+          type: "choice",
+          options: ["Dr. Patel", "Dr. Morales"],
+        },
+        { id: "start", label: "Start date", type: "date" },
+      ],
+    },
+    {
+      id: "recalls",
+      label: "Recalls",
+      single: "Recall",
+      fields: [
+        { id: "name", label: "Reason", type: "text" },
+        {
+          id: "status",
+          label: "Status",
+          type: "choice",
+          options: ["Due", "Reminder sent", "Booked", "Skipped"],
+        },
+        { id: "due", label: "Due", type: "date" },
+        {
+          id: "every",
+          label: "Repeats",
+          type: "choice",
+          options: ["Every 3 months", "Every 6 months", "Every 12 months"],
+        },
+      ],
+    },
+  ],
+  records: () => [
+    {
+      object: "plans",
+      person: "Rachel Zimmerman",
+      values: {
+        name: "Single implant and crown",
+        status: "Shared",
+        tooth: "19",
+        fee: 3900,
+        insurer: 1500,
+        dentist: "Dr. Patel",
+        start: day(12),
+      },
+    },
+    {
+      object: "plans",
+      person: "Camila Herrera",
+      values: {
+        name: "Porcelain veneers, upper six",
+        status: "Accepted",
+        tooth: "6 to 11",
+        fee: 5800,
+        insurer: 0,
+        dentist: "Dr. Morales",
+        start: day(5),
+      },
+    },
+    {
+      object: "plans",
+      person: "Noah Lindholm",
+      values: {
+        name: "Clear aligners, 12 months",
+        status: "Drafted",
+        fee: 4200,
+        insurer: 1500,
+        dentist: "Dr. Patel",
+      },
+    },
+    {
+      object: "plans",
+      person: "Maya Patel",
+      values: {
+        name: "Root canal and crown",
+        status: "In treatment",
+        tooth: "30",
+        fee: 2100,
+        insurer: 630,
+        dentist: "Dr. Morales",
+        start: day(-6),
+      },
+    },
+    {
+      object: "recalls",
+      person: "Trevor Okafor",
+      values: {
+        name: "Cleaning and exam",
+        status: "Due",
+        due: day(3),
+        every: "Every 6 months",
+      },
+    },
+    {
+      object: "recalls",
+      person: "Jordan Ellis",
+      values: {
+        name: "Gum check",
+        status: "Reminder sent",
+        due: day(9),
+        every: "Every 3 months",
+      },
+    },
+    {
+      object: "recalls",
+      person: "Sofia Alvarez",
+      values: {
+        name: "Cleaning and exam",
+        status: "Booked",
+        due: day(1),
+        every: "Every 6 months",
+      },
+    },
+  ],
+  rules: [
+    {
+      when: { type: "created" },
+      if: { field: "value", op: "more", value: "3000" },
+      then: { type: "task", title: "Call {name} about {interest}", days: 0 },
+    },
+    {
+      when: { type: "stage", stage: "chair-booked" },
+      then: { type: "task", title: "Check {name}'s intake form", days: 1 },
+    },
+    {
+      when: { type: "stage", stage: "treatment-plan" },
+      then: {
+        type: "message",
+        text: "Hi {name}, your treatment plan is ready. Reply here with any questions.",
+      },
+    },
+  ],
   toDeal: (lead) => ({
     id: lead.id,
     name: lead.name,
@@ -98,13 +255,7 @@ const CONFIG: CrmConfig<CrmLead> = {
     age: lead.createdAt,
     slot: lead.chairSlot,
     live: lead.isLiveSubmission,
-    fields: [
-      { label: "Insurance", value: lead.insurance },
-      {
-        label: "Estimated cover",
-        value: `$${lead.estCoverage.toLocaleString("en-US")}`,
-      },
-    ],
+    values: { insurance: lead.insurance, cover: lead.estCoverage },
     messages: lead.messages.map((m) => ({
       id: m.id,
       role:
@@ -112,19 +263,6 @@ const CONFIG: CrmConfig<CrmLead> = {
       text: m.text,
       time: m.time,
     })),
-  }),
-  move: (lead, stage) => ({ ...lead, stage: stage as CrmStageId }),
-  addMessage: (lead, role: MessageRole, text) => ({
-    ...lead,
-    messages: [
-      ...lead.messages,
-      {
-        id: newId(lead.id),
-        sender: role === "in" ? "patient" : role === "out" ? "clinic" : "ai",
-        text,
-        time: "Just now",
-      },
-    ],
   }),
   sample: (n, id) => ({
     ...CRM_SIMULATED_LEADS[n % CRM_SIMULATED_LEADS.length],
