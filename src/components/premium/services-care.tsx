@@ -3,30 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight, Check, Mail, Phone, X } from "lucide-react";
+import { Check, Mail, Phone, X } from "lucide-react";
 import {
   BRAND,
-  ORVESSA_SERVICES,
   type OrvessaService,
 } from "@/lib/vela-data";
+import { ServiceBento } from "@/components/premium/service-bento";
 import { ScrollcraftMagnet } from "@/components/premium/scrollcraft-primitives";
 import {
   AsteriskBadge,
   useSafeReducedMotion,
 } from "@/components/premium/premium-shell";
 
-const TAG_FILTERS: Array<"ALL" | OrvessaService["tag"]> = [
-  "ALL",
-  "PREVENTIVE",
-  "COSMETIC",
-  "RESTORATIVE",
-  "ORAL SURGERY",
-];
-
 export function ServicesCare() {
   const reducedMotion = useSafeReducedMotion();
-  const [filter, setFilter] = useState<"ALL" | OrvessaService["tag"]>("ALL");
-  const [showFilters, setShowFilters] = useState(false);
   const [activeService, setActiveService] = useState<OrvessaService | null>(
     null
   );
@@ -38,11 +28,6 @@ export function ServicesCare() {
   });
 
   const asteriskRotate = useTransform(scrollYProgress, [0, 1], [-18, 42]);
-
-  const visibleServices =
-    filter === "ALL"
-      ? ORVESSA_SERVICES
-      : ORVESSA_SERVICES.filter((service) => service.tag === filter);
 
   useEffect(() => {
     if (!activeService) return;
@@ -62,7 +47,7 @@ export function ServicesCare() {
 
   return (
     <>
-      {/* SECTION 3: Complete Care for Every Stage of Your Smile. (3×2 Grid) */}
+      {/* SECTION 3: Complete Care for Every Stage of Your Smile. (mixed-size tiles) */}
       <section
         id="services"
         aria-labelledby="services-heading"
@@ -75,18 +60,11 @@ export function ServicesCare() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-xl"
+              className="max-w-2xl"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pearl px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-lime-hover"
-                  aria-hidden="true"
-                />
-                Our Services
-              </span>
               <h2
                 id="services-heading"
-                className="mt-4 text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[2.8rem]"
+                className="text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[3.5rem]"
               >
                 Complete Care for Every Stage of Your Smile.
               </h2>
@@ -95,124 +73,9 @@ export function ServicesCare() {
                 helps you maintain a healthy smile with care tailored to you.
               </p>
             </motion.div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (showFilters && filter !== "ALL") {
-                  setFilter("ALL");
-                }
-                setShowFilters((prev) => !prev);
-              }}
-              className="group inline-flex w-fit items-center gap-3 rounded-full border border-line bg-pearl py-2 pl-5 pr-2 text-sm font-semibold text-charcoal transition-colors hover:border-charcoal hover:bg-pure"
-            >
-              <span>
-                {showFilters ? "Show All Services" : "View All Services"}
-              </span>
-              <AsteriskBadge
-                tone="charcoal"
-                size="sm"
-                className="transition-transform duration-300 group-hover:rotate-90"
-              />
-            </button>
           </div>
 
-          {/* Expandable subtle filter bar */}
-          <AnimatePresence>
-            {showFilters ? (
-              <motion.div
-                initial={reducedMotion ? false : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={reducedMotion ? undefined : { opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div
-                  role="tablist"
-                  aria-label="Filter dental services by category"
-                  className="mt-6 flex flex-wrap gap-2"
-                >
-                  {TAG_FILTERS.map((tag) => {
-                    const selected = filter === tag;
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        onClick={() => setFilter(tag)}
-                        className={`rounded-full px-4 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                          selected
-                            ? "bg-charcoal text-lime"
-                            : "border border-line bg-pearl text-muted-ink hover:text-ink"
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
-
-          {/* Clean 3×2 Orvessa Service Cards */}
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleServices.map((service, index) => (
-              <motion.button
-                key={service.id}
-                type="button"
-                onClick={() => setActiveService(service)}
-                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{
-                  duration: 0.45,
-                  delay: (index % 3) * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={reducedMotion ? undefined : { y: -4 }}
-                className="group flex h-full flex-col rounded-[24px] border border-line bg-pearl/75 p-4 text-left transition-colors duration-300 hover:border-line-strong hover:bg-pure hover:shadow-[0_22px_50px_-28px_rgba(15,16,13,0.2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-stone">
-                  <div
-                    className={`h-full w-full transition-transform duration-500 ${service.imageZoom ?? ""}`}
-                  >
-                    <img
-                      src={service.image}
-                      alt={service.title}
-                      className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05] ${service.imagePosition ?? "object-center"}`}
-                      loading="lazy"
-                    />
-                  </div>
-                  <span className="absolute left-3 top-3 rounded-full bg-pure/95 px-2.5 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-charcoal shadow-sm backdrop-blur-sm">
-                    {service.tag}
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col px-1.5 pb-1 pt-5">
-                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-ink">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-muted-ink">
-                    {service.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
-                    <span className="text-xs font-semibold text-ink">
-                      {service.ctaLabel}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lime text-charcoal transition-transform duration-300 group-hover:rotate-45 group-hover:bg-charcoal group-hover:text-lime"
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </div>
-              </motion.button>
-            ))}
-          </div>
+          <ServiceBento onOpen={setActiveService} />
         </div>
       </section>
 
