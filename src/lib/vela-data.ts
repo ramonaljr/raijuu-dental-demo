@@ -905,7 +905,7 @@ export function buildWebhookPayload(params: {
       monthly_0_apr: params.score.monthly0Apr,
     },
     automations_triggered: [
-      "ghl.contact_upsert",
+      "crm.contact_upsert",
       "eligibility.ppo_precheck_queued",
       "sms.speed_to_lead_dispatched",
       "chair.calendar_hold_created",
