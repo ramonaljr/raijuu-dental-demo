@@ -223,22 +223,80 @@ const CONFIG: CrmConfig<CrmLead> = {
       },
     },
   ],
+  companies: {
+    fields: [
+      { id: "plan", label: "Dental plan", type: "text" },
+      { id: "staff", label: "Staff covered", type: "number" },
+    ],
+    records: () => [
+      {
+        name: "Lakeview Elementary",
+        people: ["Rachel Zimmerman", "Sofia Alvarez"],
+        values: {
+          status: "Partner",
+          industry: "School",
+          plan: "Delta Dental PPO",
+          staff: 64,
+          city: "Lakeview",
+        },
+      },
+      {
+        name: "Harbor & Pine Law",
+        people: ["Noah Lindholm"],
+        values: {
+          status: "Active",
+          industry: "Law firm",
+          plan: "Cigna DPPO",
+          staff: 22,
+          city: "Harbor East",
+        },
+      },
+      {
+        name: "Fieldstone Robotics",
+        people: ["Maya Patel", "Jordan Ellis"],
+        values: {
+          status: "Active",
+          industry: "Manufacturing",
+          plan: "MetLife PDP",
+          staff: 140,
+          city: "Fieldstone",
+        },
+      },
+      {
+        name: "Brightwater Hotel",
+        values: {
+          status: "Prospect",
+          industry: "Hospitality",
+          staff: 85,
+          city: "Brightwater",
+        },
+      },
+    ],
+  },
   rules: [
     {
       when: { type: "created" },
       if: { field: "value", op: "more", value: "3000" },
-      then: { type: "task", title: "Call {name} about {interest}", days: 0 },
+      steps: [{ type: "task", title: "Call {name} about {interest}", days: 0 }],
     },
     {
       when: { type: "stage", stage: "chair-booked" },
-      then: { type: "task", title: "Check {name}'s intake form", days: 1 },
+      steps: [{ type: "task", title: "Check {name}'s intake form", days: 1 }],
     },
     {
       when: { type: "stage", stage: "treatment-plan" },
-      then: {
-        type: "message",
-        text: "Hi {name}, your treatment plan is ready. Reply here with any questions.",
-      },
+      steps: [
+        {
+          type: "message",
+          text: "Hi {name}, your treatment plan is ready. Reply here with any questions.",
+        },
+        { type: "wait", amount: 2, unit: "days" },
+        {
+          type: "check",
+          filter: { field: "stage", op: "is", value: "treatment-plan" },
+        },
+        { type: "task", title: "Call {name} about the plan", days: 0 },
+      ],
     },
   ],
   toDeal: (lead) => ({
