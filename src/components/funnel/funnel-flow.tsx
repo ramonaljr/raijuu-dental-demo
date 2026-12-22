@@ -22,6 +22,12 @@ import {
   scoreDentalLead,
   type CrmLead,
 } from "@/lib/vela-data";
+import {
+  StepHeading,
+  StepPrompt,
+  focusFirstInvalid,
+  useStepGuide,
+} from "@/components/funnel/step-guide";
 import { NextSteps } from "@/components/crm/next-steps";
 import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
 
@@ -39,6 +45,13 @@ const STEPS = [
   { number: "03", label: "Comfort" },
   { number: "04", label: "Contact" },
 ] as const;
+
+/** What each step needs before the patient can move on */
+const STEP_QUESTIONS: Record<string, string>[] = [
+  { visit: "a visit type" },
+  { insurance: "how you plan to pay" },
+  { concern: "a comfort preference", timeline: "a time" },
+];
 
 export function FunnelFlow({
   initialVisit,
@@ -71,6 +84,8 @@ export function FunnelFlow({
     [initialInsurance],
   );
 
+  const guide = useStepGuide();
+  const { pick } = guide;
   const [step, setStep] = useState(0);
   const [visitType, setVisitType] = useState(validVisit);
   const [insurance, setInsurance] = useState(validInsurance);
@@ -92,8 +107,9 @@ export function FunnelFlow({
       FUNNEL_VISIT_OPTIONS.some((o) => o.value === initialVisit)
     ) {
       setVisitType(initialVisit);
+      pick("visit");
     }
-  }, [initialVisit]);
+  }, [initialVisit, pick]);
 
   useEffect(() => {
     if (
@@ -101,8 +117,9 @@ export function FunnelFlow({
       FUNNEL_INSURANCE_OPTIONS.some((o) => o.value === initialInsurance)
     ) {
       setInsurance(initialInsurance);
+      pick("insurance");
     }
-  }, [initialInsurance]);
+  }, [initialInsurance, pick]);
 
   const liveScore = useMemo(
     () =>
@@ -139,6 +156,7 @@ export function FunnelFlow({
       setFormError(
         "Please enter your first name, valid email, and phone number.",
       );
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     setFormError(null);
@@ -189,6 +207,7 @@ export function FunnelFlow({
     setSelectedSlotId(null);
     setStep(0);
     setFormError(null);
+    guide.reset();
   }
 
   if (submittedLeadId) {
@@ -202,20 +221,18 @@ export function FunnelFlow({
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Sent to the CRM
               </span>
-              <span className="rounded-full border border-white/15 px-3 py-1 text-[12px] text-muted-inverse">
-                Score {liveScore.score}/99 · {liveScore.tier}
-              </span>
             </div>
 
-            <h2 className="mt-5 font-medium tracking-[-0.035em] text-3xl leading-[1.08] text-pure sm:text-4xl">
+            <StepHeading ready={guide.ready} className="mt-5 font-medium tracking-[-0.035em] text-3xl leading-[1.08] text-pure sm:text-4xl">
               Your Treatment &amp;{" "}
               <span className="text-lime">PPO Estimate</span> is ready,{" "}
               {firstName}.
-            </h2>
+            </StepHeading>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-inverse">
-              {liveScore.summaryNote} We already added your profile to the live{" "}
-              <strong className="text-pure">Dental CRM</strong> tab so you can
-              see the deal, the messages and the next steps.
+              This is for your {liveScore.visitLabel} with{" "}
+              {liveScore.insuranceLabel}. Pick a time below, or open the{" "}
+              <strong className="text-pure">Dental CRM</strong> tab to see how the
+              practice receives it.
             </p>
 
             {/* Numbers Strip */}
@@ -282,8 +299,8 @@ export function FunnelFlow({
                 Pick a preferred arrival time
               </h3>
               <p className="mt-1.5 text-sm text-muted-ink">
-                Clicking a slot promotes your lead directly to{" "}
-                <strong>Chair Booked</strong> inside the Dental CRM.
+                Choose the time that suits you. You can then see the booking land
+                in the CRM tab.
               </p>
 
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
@@ -292,7 +309,7 @@ export function FunnelFlow({
                   return (
                     <button
                       key={slot.id}
-                      type="button"
+                      type="button" aria-pressed={active}
                       onClick={() => handleSelectSlot(slot.id)}
                       className={`flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-all ${
                         active
@@ -330,8 +347,7 @@ export function FunnelFlow({
             {selectedSlot ? (
               <div className="mt-5 rounded-2xl border border-charcoal/10 bg-lime/40 px-4 py-3 text-xs font-medium text-charcoal">
                 Chair held for <strong>{selectedSlot.date}</strong> at{" "}
-                <strong>{selectedSlot.time}</strong>. CRM stage updated to{" "}
-                <strong>Chair Booked</strong>.
+                <strong>{selectedSlot.time}</strong>.
               </div>
             ) : (
               <p className="mt-5 text-xs text-muted-ink">
@@ -354,9 +370,10 @@ export function FunnelFlow({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
           <div>
             <p className="text-[12px] text-muted-ink">
-              Step {step + 1} of {STEPS.length} · New Patient Qualifier
+              Step {step + 1} of {STEPS.length} · New patient request
             </p>
-            <h2 className="mt-1 font-medium tracking-[-0.035em] text-2xl text-ink sm:text-3xl">
+            <StepHeading
+              key={step} ready={guide.ready} className="mt-1 font-medium tracking-[-0.035em] text-2xl text-ink sm:text-3xl">
               {step === 0
                 ? "What brings you in today?"
                 : step === 1
@@ -364,14 +381,14 @@ export function FunnelFlow({
                   : step === 2
                     ? "Comfort preferences & timing"
                     : "Where should we send your estimate?"}
-            </h2>
+            </StepHeading>
           </div>
 
           <div className="flex items-center gap-1.5">
             {STEPS.map((s, idx) => (
               <button
                 key={s.number}
-                type="button"
+                type="button" aria-current={idx === step ? "step" : undefined}
                 onClick={() => {
                   if (idx <= step) setStep(idx);
                 }}
@@ -399,14 +416,14 @@ export function FunnelFlow({
           >
             {/* STEP 1: Visit Type */}
             {step === 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div role="group" aria-label="Visit type" className="grid gap-3 sm:grid-cols-2">
                 {FUNNEL_VISIT_OPTIONS.map((option) => {
-                  const selected = visitType === option.value;
+                  const selected = guide.picked("visit") && visitType === option.value;
                   return (
                     <button
                       key={option.value}
-                      type="button"
-                      onClick={() => setVisitType(option.value)}
+                      type="button" aria-pressed={selected}
+                      onClick={() => { setVisitType(option.value); guide.pick("visit"); }}
                       className={`group rounded-2xl border p-4 text-left transition-all ${
                         selected
                           ? "border-charcoal bg-charcoal text-pure shadow-sm"
@@ -452,14 +469,14 @@ export function FunnelFlow({
 
             {/* STEP 2: Insurance */}
             {step === 1 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div role="group" aria-label="Insurance" className="grid gap-3 sm:grid-cols-2">
                 {FUNNEL_INSURANCE_OPTIONS.map((option) => {
-                  const selected = insurance === option.value;
+                  const selected = guide.picked("insurance") && insurance === option.value;
                   return (
                     <button
                       key={option.value}
-                      type="button"
-                      onClick={() => setInsurance(option.value)}
+                      type="button" aria-pressed={selected}
+                      onClick={() => { setInsurance(option.value); guide.pick("insurance"); }}
                       className={`rounded-2xl border p-5 text-left transition-all ${
                         selected
                           ? "border-charcoal bg-charcoal text-pure shadow-sm"
@@ -495,14 +512,14 @@ export function FunnelFlow({
                   <p className="text-[12px] text-muted-ink">
                     Primary goal or comfort note
                   </p>
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <div role="group" aria-label="Goal or comfort note" className="mt-3 grid gap-2.5 sm:grid-cols-2">
                     {FUNNEL_CONCERN_OPTIONS.map((option) => {
-                      const selected = concern === option.value;
+                      const selected = guide.picked("concern") && concern === option.value;
                       return (
                         <button
                           key={option.value}
-                          type="button"
-                          onClick={() => setConcern(option.value)}
+                          type="button" aria-pressed={selected}
+                          onClick={() => { setConcern(option.value); guide.pick("concern"); }}
                           className={`rounded-2xl border p-4 text-left transition-all ${
                             selected
                               ? "border-charcoal bg-charcoal text-pure"
@@ -527,14 +544,14 @@ export function FunnelFlow({
 
                 <div>
                   <p className="text-[12px] text-muted-ink">Ideal timing</p>
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                  <div role="group" aria-label="Timing" className="mt-3 grid gap-2.5 sm:grid-cols-3">
                     {FUNNEL_TIMELINE_OPTIONS.map((option) => {
-                      const selected = timeline === option.value;
+                      const selected = guide.picked("timeline") && timeline === option.value;
                       return (
                         <button
                           key={option.value}
-                          type="button"
-                          onClick={() => setTimeline(option.value)}
+                          type="button" aria-pressed={selected}
+                          onClick={() => { setTimeline(option.value); guide.pick("timeline"); }}
                           className={`rounded-2xl border p-4 text-left transition-all ${
                             selected
                               ? "border-charcoal bg-lime text-charcoal"
@@ -594,6 +611,8 @@ export function FunnelFlow({
                     </label>
                     <input
                       id="funnel-first-name"
+ aria-invalid={Boolean(formError) && !firstName.trim()}
+ aria-describedby={Boolean(formError) && !firstName.trim() ? "funnel-error" : undefined}
                       type="text"
                       required
                       value={firstName}
@@ -627,6 +646,8 @@ export function FunnelFlow({
                     </label>
                     <input
                       id="funnel-email"
+ aria-invalid={Boolean(formError) && !email.trim().includes("@")}
+ aria-describedby={Boolean(formError) && !email.trim().includes("@") ? "funnel-error" : undefined}
                       type="email"
                       required
                       value={email}
@@ -644,6 +665,8 @@ export function FunnelFlow({
                     </label>
                     <input
                       id="funnel-phone"
+ aria-invalid={Boolean(formError) && !phone.trim()}
+ aria-describedby={Boolean(formError) && !phone.trim() ? "funnel-error" : undefined}
                       type="tel"
                       required
                       value={phone}
@@ -655,7 +678,7 @@ export function FunnelFlow({
                 </div>
 
                 {formError ? (
-                  <p className="text-xs font-medium text-red-700">
+                  <p id="funnel-error" role="alert" className="text-xs font-medium text-red-700">
                     {formError}
                   </p>
                 ) : null}
@@ -669,6 +692,8 @@ export function FunnelFlow({
             ) : null}
           </motion.div>
         </AnimatePresence>
+
+        <StepPrompt className="mt-5 text-red-700">{guide.prompt}</StepPrompt>
 
         {/* Footer Controls */}
         <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
@@ -685,7 +710,10 @@ export function FunnelFlow({
           {step < 3 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => Math.min(3, s + 1))}
+              onClick={() => {
+                if (guide.check(STEP_QUESTIONS[step]))
+                  setStep((s) => Math.min(3, s + 1));
+              }}
               className="inline-flex items-center gap-2 rounded-full bg-charcoal px-6 py-2.5 text-sm font-semibold text-pure transition-colors hover:bg-charcoal-elevated"
             >
               Continue
@@ -708,30 +736,33 @@ export function FunnelFlow({
       <aside className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-charcoal-card p-6 text-pure lg:col-span-4">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-lime">Live Pre-Check</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] text-pure">
-              {liveScore.tier}
-            </span>
+            <span className="text-[12px] text-lime">Your estimate so far</span>
           </div>
 
           <p className="mt-4 font-medium tracking-[-0.035em] text-3xl text-pure">
-            {liveScore.visitLabel}
+            {guide.picked("visit") ? liveScore.visitLabel : "Choose a visit type"}
           </p>
           <p className="mt-1 text-xs text-muted-inverse">
-            {liveScore.insuranceLabel}
+            {guide.picked("insurance")
+              ? liveScore.insuranceLabel
+              : "Insurance not chosen yet"}
           </p>
 
           <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-muted-inverse">Est. case value</span>
+              <span className="text-muted-inverse">Est. total fee</span>
               <span className="font-medium tabular-nums text-pure">
-                ${liveScore.estimatedCaseValue.toLocaleString()}
+                {guide.picked("visit")
+                  ? `$${liveScore.estimatedCaseValue.toLocaleString()}`
+                  : "Not yet"}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-inverse">Est. PPO credit</span>
               <span className="font-medium tabular-nums text-lime">
-                −${liveScore.estimatedInsuranceSavings.toLocaleString()}
+                {guide.picked("visit", "insurance")
+                  ? `−$${liveScore.estimatedInsuranceSavings.toLocaleString()}`
+                  : "Not yet"}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-white/10 pt-3">
@@ -739,45 +770,25 @@ export function FunnelFlow({
                 Est. patient portion
               </span>
               <span className="font-sans text-xl font-semibold tabular-nums text-pure">
-                ${liveScore.estimatedPatientPortion.toLocaleString()}
+                {guide.picked("visit", "insurance")
+                  ? `$${liveScore.estimatedPatientPortion.toLocaleString()}`
+                  : "Not yet"}
               </span>
             </div>
-            {liveScore.estimatedPatientPortion > 500 ? (
+            {guide.picked("visit", "insurance") &&
+            liveScore.estimatedPatientPortion > 500 ? (
               <p className="text-right text-[12px] text-lime">
                 ≈ ${liveScore.monthly0Apr}/mo at 0% APR (12 mo)
               </p>
             ) : null}
           </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-pure">
+          {guide.picked("visit") ? (
+            <p className="mt-6 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs font-semibold text-pure">
               <Clock className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
               {liveScore.recommendedChairDuration}
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-inverse">
-              {liveScore.summaryNote}
             </p>
-          </div>
-        </div>
-
-        <div className="mt-6 border-t border-white/10 pt-4">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-muted-inverse">Lead Priority Score</span>
-            <span className="font-semibold tabular-nums text-lime">
-              {liveScore.score} / 99
-            </span>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <motion.div
-              className="h-full rounded-full bg-lime"
-              animate={{ width: `${liveScore.score}%` }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 260, damping: 28 }
-              }
-            />
-          </div>
+          ) : null}
         </div>
       </aside>
     </div>

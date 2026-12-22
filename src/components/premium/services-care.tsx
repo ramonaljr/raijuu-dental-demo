@@ -86,18 +86,18 @@ export function ServicesCare() {
       >
         <div
           ref={bannerRef}
-          className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] bg-charcoal px-6 py-14 text-pure sm:px-10 sm:py-16 lg:px-16"
+          className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] bg-charcoal px-6 pb-14 pt-32 text-pure sm:px-10 sm:py-16 lg:px-16"
         >
           {/* Oversized electric-lime asterisk graphic bleeding into top-right corner */}
           <motion.div
             aria-hidden="true"
             style={reducedMotion ? undefined : { rotate: asteriskRotate }}
-            className="pointer-events-none absolute -right-14 -top-16 flex h-56 w-56 items-center justify-center rounded-full bg-lime text-charcoal will-change-transform sm:-right-10 sm:-top-16 sm:h-72 sm:w-72"
+            className="pointer-events-none absolute -right-10 -top-12 flex h-36 w-36 items-center justify-center rounded-full bg-lime text-charcoal will-change-transform sm:-right-10 sm:-top-16 sm:h-72 sm:w-72"
           >
             <svg
               viewBox="0 0 24 24"
               fill="none"
-              className="h-24 w-24 -translate-x-2 translate-y-2 sm:h-28 sm:w-28"
+              className="h-14 w-14 -translate-x-2 translate-y-2 sm:h-28 sm:w-28"
               stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
@@ -108,7 +108,7 @@ export function ServicesCare() {
             </svg>
           </motion.div>
 
-          <div className="relative z-10 mx-auto grid max-w-[1260px] items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="relative z-10 mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <h2
                 id="priority-cta-heading"
@@ -172,7 +172,7 @@ export function ServicesCare() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[12px] text-white/55">Email our team</p>
-                  <p className="truncate text-sm font-semibold text-pure transition-colors group-hover:text-lime">
+                  <p className="break-all text-sm font-semibold text-pure transition-colors group-hover:text-lime">
                     {BRAND.email}
                   </p>
                 </div>
