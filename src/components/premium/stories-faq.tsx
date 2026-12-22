@@ -9,9 +9,9 @@ import {
   MapPin,
   Phone,
   Plus,
-  Star,
 } from "lucide-react";
-import { BRAND, FAQS, MEDIA, PATIENT_REVIEWS } from "@/lib/vela-data";
+import { BRAND, FAQS, MEDIA } from "@/lib/vela-data";
+import { ReviewDeck } from "@/components/premium/review-deck";
 import {
   AsteriskBadge,
   useSafeReducedMotion,
@@ -21,96 +21,39 @@ export function StoriesFaq() {
   const reducedMotion = useSafeReducedMotion();
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
 
-  const featuredReviews = PATIENT_REVIEWS.slice(0, 3);
   const clinicFaqs = FAQS.slice(0, 5);
 
   return (
     <>
-      {/* SECTION 8: Kind Words from Our Patients. (Pearl Band, 3 Crisp White Cards) */}
+      {/* SECTION 8: Kind Words from Our Patients. (Pearl band, draggable deck) */}
       <section
         id="reviews"
         aria-labelledby="reviews-heading"
         className="scroll-mt-20 bg-pure px-3 py-4 sm:px-5 lg:px-6"
       >
         <div className="mx-auto max-w-[1440px] rounded-[32px] bg-pearl px-6 py-16 sm:px-10 sm:py-20 lg:px-16">
-          <div className="mx-auto max-w-[1260px]">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto max-w-xl text-center"
+              className="lg:col-span-5"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-pure px-3.5 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-lime-hover"
-                  aria-hidden="true"
-                />
-                Patient Experiences
-              </span>
               <h2
                 id="reviews-heading"
-                className="mt-4 text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[2.75rem]"
+                className="max-w-md text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[3.5rem]"
               >
                 Kind Words from Our Patients.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-ink">
-                The trust our patients place in us means everything. Rated{" "}
-                <strong className="font-semibold text-ink">
-                  {BRAND.rating}★
-                </strong>{" "}
-                across {BRAND.reviewCount}+ Austin demo reviews.
+              <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-muted-ink">
+                Sample stories about first visits, emergencies and bigger
+                treatments. Drag a card aside to read the next one.
               </p>
             </motion.div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {featuredReviews.map((review, index) => (
-                <motion.article
-                  key={review.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{
-                    duration: 0.45,
-                    delay: index * 0.06,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="flex h-full flex-col justify-between rounded-[24px] border border-line bg-pure p-6 shadow-[0_14px_38px_-26px_rgba(15,16,13,0.14)] sm:p-7"
-                >
-                  <div>
-                    <div className="flex items-center gap-0.5">
-                      {Array.from({ length: review.rating }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-3.5 w-3.5 fill-charcoal text-charcoal"
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-
-                    <p className="mt-4 text-sm leading-relaxed text-ink sm:text-[14.5px]">
-                      &ldquo;{review.quote}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime font-mono text-xs font-semibold text-charcoal"
-                    >
-                      {review.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">
-                        {review.name}
-                      </p>
-                      <p className="truncate text-xs text-muted-ink">
-                        {review.treatment}
-                      </p>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
+            <div className="lg:col-span-7">
+              <ReviewDeck />
             </div>
           </div>
         </div>
