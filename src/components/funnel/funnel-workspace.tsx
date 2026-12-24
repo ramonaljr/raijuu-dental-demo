@@ -7,6 +7,7 @@ import { CalendarCheck, LayoutDashboard } from "lucide-react";
 import { CRM_INITIAL_LEADS, type CrmLead } from "@/lib/vela-data";
 import { FunnelFlow } from "@/components/funnel/funnel-flow";
 import { CrmDashboard } from "@/components/funnel/crm-dashboard";
+import { ingestLiveLead } from "@/components/crm/adapters";
 
 type WorkspaceView = "funnel" | "crm";
 
@@ -43,6 +44,23 @@ export function FunnelWorkspace() {
     setLeads((prev) => [newLead, ...prev]);
     setSelectedLeadId(newLead.id);
     setNewBadgeCount((c) => c + 1);
+    void ingestLiveLead(
+      {
+        id: newLead.id,
+        name: newLead.name,
+        email: newLead.email,
+        phone: newLead.phone,
+        title: newLead.visitLabel,
+        value: newLead.caseValue,
+        score: newLead.score,
+        stage: newLead.stage,
+        source: newLead.source,
+        age: newLead.createdAt,
+        ...(newLead.chairSlot ? { slot: newLead.chairSlot } : {}),
+        live: true,
+      },
+      "/dental-demo",
+    );
   }
 
   function handleSlotBooked(leadId: string, slotLabel: string) {

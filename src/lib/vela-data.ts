@@ -921,7 +921,9 @@ export type CrmStageId =
   | "new-patient"
   | "insurance-checked"
   | "chair-booked"
-  | "treatment-plan";
+  | "treatment-plan"
+  | "accepted"
+  | "no-show-lost";
 
 export interface CrmStage {
   id: CrmStageId;
@@ -954,6 +956,18 @@ export const CRM_STAGES: CrmStage[] = [
     label: "Treatment Plan",
     shortLabel: "Presented",
     description: "3D scan complete · financing offered",
+  },
+  {
+    id: "accepted",
+    label: "Accepted",
+    shortLabel: "Accepted",
+    description: "Treatment plan accepted & scheduled",
+  },
+  {
+    id: "no-show-lost",
+    label: "No-Show / Lost",
+    shortLabel: "Lost",
+    description: "Missed visit or declined treatment",
   },
 ];
 
