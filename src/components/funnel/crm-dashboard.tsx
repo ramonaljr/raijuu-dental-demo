@@ -107,7 +107,31 @@ const PATIENT_DEFAULTS: Record<
   },
 };
 
-const CONFIG: CrmConfig<CrmLead> = {
+function pickDentistFromResource(resource?: string): "Dr. Patel" | "Dr. Morales" | "Hygienist" {
+  if (!resource) return "Dr. Patel";
+  if (/morales/i.test(resource)) return "Dr. Morales";
+  if (/hygien/i.test(resource)) return "Hygienist";
+  return "Dr. Patel";
+}
+
+function deterministicDentalSlotRange(lead: CrmLead & { bookedSlotStart?: string; bookedSlotEnd?: string }) {
+  if (lead.bookedSlotStart && lead.bookedSlotEnd) {
+    return { start: lead.bookedSlotStart, end: lead.bookedSlotEnd };
+  }
+  const base = new Date(`${day(1)}T10:00:00`);
+  const end = new Date(base.getTime() + 60 * 60 * 1000);
+  return { start: base.toISOString(), end: end.toISOString() };
+}
+
+export type DentalFunnelLead = CrmLead & {
+  bookedSlotStart?: string;
+  bookedSlotEnd?: string;
+  bookedResource?: string;
+  utmValues?: Record<string, string>;
+  tags?: string[];
+};
+
+const CONFIG: CrmConfig<DentalFunnelLead> = {
   brand: "Vela",
   basePath: "/dental-demo",
   greetingName: "Dr. Patel",
@@ -635,6 +659,71 @@ const CONFIG: CrmConfig<CrmLead> = {
       })),
     };
   },
+  onFunnelLead: (lead, deal) => {
+    const ext = lead as DentalFunnelLead;
+    const utmValues = ext.utmValues ?? {};
+    const values: Record<string, string | number | boolean> = {
+      insurance: lead.insurance,
+      cover: lead.estCoverage,
+      annualMaxLeft: Math.max(0, 1500 - lead.estCoverage),
+      paymentPlan: lead.caseValue - lead.estCoverage > 500 ? "12-Mo Monthly" : "Pending",
+      ...utmValues,
+    };
+
+    const planId = `rec-funnel-plans-${deal.id}-0`;
+    const recallId = `rec-funnel-recalls-${deal.id}-0`;
+    const hasSlot = Boolean(lead.chairSlot || ext.bookedSlotStart);
+    const dentist = pickDentistFromResource(ext.bookedResource);
+    const range = hasSlot ? deterministicDentalSlotRange(ext) : undefined;
+    const startDate = range ? range.start.slice(0, 10) : day(7);
+
+    const records = [
+      {
+        id: planId,
+        object: "plans",
+        values: {
+          name: lead.visitLabel,
+          status: hasSlot ? "Shared" : "Drafted",
+          fee: lead.caseValue,
+          insurer: lead.estCoverage,
+          dentist,
+          start: startDate,
+        },
+      },
+      {
+        id: recallId,
+        object: "recalls",
+        relations: { plan: planId },
+        values: {
+          name: `Follow-up: ${lead.visitLabel}`,
+          status: hasSlot ? "Booked" : "Due",
+          due: addMonthsIso(startDate, 6),
+          every: "Every 6 months",
+          plan: planId,
+        },
+      },
+    ];
+
+    const event =
+      hasSlot && range
+        ? {
+            id: `evt-funnel-${deal.id}`,
+            title: `${lead.visitLabel} · ${lead.name}`,
+            start: range.start,
+            end: range.end,
+            dealId: deal.id,
+            recordId: planId,
+            objectId: "plans",
+            resource: ext.bookedResource || dentist,
+            status: "confirmed" as const,
+            notes: lead.chairSlot
+              ? `Booked via Patient Booking Funnel (${lead.chairSlot})`
+              : "Booked via Patient Booking Funnel",
+          }
+        : undefined;
+
+    return { values, records, ...(event ? { event } : {}) };
+  },
   sample: (n, id) => ({
     ...CRM_SIMULATED_LEADS[n % CRM_SIMULATED_LEADS.length],
     id,
@@ -644,9 +733,14 @@ const CONFIG: CrmConfig<CrmLead> = {
   }),
 };
 
-export function CrmDashboard(props: CrmProps<CrmLead>) {
+export function CrmDashboard(props: CrmProps<DentalFunnelLead>) {
   return <CrmShell config={CONFIG} {...props} />;
 }
 
 /** Shared with the form, so both sides show the same steps and colours */
-export const CRM_LOOK = { steps: CONFIG.steps, theme: CONFIG.theme };
+export const CRM_LOOK = {
+  steps: CONFIG.steps,
+  theme: CONFIG.theme,
+  storageKey: "crm:Vela",
+  basePath: CONFIG.basePath,
+};

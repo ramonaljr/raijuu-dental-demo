@@ -13,7 +13,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import {
-  CHAIR_SLOTS,
   FUNNEL_CONCERN_OPTIONS,
   FUNNEL_INSURANCE_OPTIONS,
   FUNNEL_TIMELINE_OPTIONS,
@@ -29,13 +28,47 @@ import {
   useStepGuide,
 } from "@/components/funnel/step-guide";
 import { NextSteps } from "@/components/crm/next-steps";
+import {
+  HoneypotField,
+  clearFunnelDraft,
+  fetchLiveBusyEvents,
+  generateUpcomingSlots,
+  isHoneypotTripped,
+  loadFunnelDraft,
+  readBusyEvents,
+  saveFunnelDraft,
+  useFunnelCurrency,
+  type SlotOption,
+} from "@/components/crm/funnel";
 import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
+
+export interface BookedSlotPayload {
+  label: string;
+  start: string;
+  end: string;
+  resource?: string;
+}
+
+const DRAFT_KEY = `${CRM_LOOK.storageKey}:funnel-draft`;
+const CHAIR_TIMES = ["9:00 AM", "11:00 AM", "2:00 PM", "4:00 PM"] as const;
+
+interface DentalDraftState {
+  step: number;
+  visitType: string;
+  insurance: string;
+  concern: string;
+  timeline: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+}
 
 interface FunnelFlowProps {
   initialVisit?: string;
   initialInsurance?: string;
   onLeadSubmitted: (lead: CrmLead) => void;
-  onSlotBooked: (leadId: string, slotLabel: string) => void;
+  onSlotBooked: (leadId: string, slot: BookedSlotPayload | string) => void;
   onInspectCrm: (leadId?: string) => void;
 }
 
@@ -92,14 +125,106 @@ export function FunnelFlow({
   const [concern, setConcern] = useState<string>("routine-refresh");
   const [timeline, setTimeline] = useState<string>("asap");
 
+  const { formatMoney } = useFunnelCurrency(CRM_LOOK.storageKey);
+
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftHydrated, setDraftHydrated] = useState(false);
 
   const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [availableSlots, setAvailableSlots] = useState<SlotOption[]>([]);
+
+  useEffect(() => {
+    const saved = loadFunnelDraft<DentalDraftState>(DRAFT_KEY);
+    if (saved) {
+      if (typeof saved.step === "number" && saved.step >= 0 && saved.step <= 3) {
+        setStep(saved.step);
+      }
+      if (saved.visitType && FUNNEL_VISIT_OPTIONS.some((o) => o.value === saved.visitType)) {
+        setVisitType(saved.visitType);
+        pick("visit");
+      }
+      if (saved.insurance && FUNNEL_INSURANCE_OPTIONS.some((o) => o.value === saved.insurance)) {
+        setInsurance(saved.insurance);
+        pick("insurance");
+      }
+      if (saved.concern && FUNNEL_CONCERN_OPTIONS.some((o) => o.value === saved.concern)) {
+        setConcern(saved.concern);
+        pick("concern");
+      }
+      if (saved.timeline && FUNNEL_TIMELINE_OPTIONS.some((o) => o.value === saved.timeline)) {
+        setTimeline(saved.timeline);
+        pick("timeline");
+      }
+      if (typeof saved.firstName === "string") setFirstName(saved.firstName);
+      if (typeof saved.lastName === "string") setLastName(saved.lastName);
+      if (typeof saved.email === "string") setEmail(saved.email);
+      if (typeof saved.phone === "string") setPhone(saved.phone);
+      setDraftRestored(true);
+    }
+    setDraftHydrated(true);
+  }, [pick]);
+
+  useEffect(() => {
+    if (!draftHydrated || submittedLeadId) return;
+    saveFunnelDraft<DentalDraftState>(DRAFT_KEY, {
+      step,
+      visitType,
+      insurance,
+      concern,
+      timeline,
+      firstName,
+      lastName,
+      email,
+      phone,
+    });
+  }, [
+    draftHydrated,
+    submittedLeadId,
+    step,
+    visitType,
+    insurance,
+    concern,
+    timeline,
+    firstName,
+    lastName,
+    email,
+    phone,
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    const localBusy = readBusyEvents(CRM_LOOK.storageKey);
+    const buildSlots = (busyEvents: typeof localBusy) => {
+      const groups = generateUpcomingSlots({
+        days: 2,
+        includeWeekends: false,
+        times: CHAIR_TIMES,
+        durationMinutes: 60,
+        busyEvents,
+      });
+      const flat = groups.flatMap((g) => g.slots).slice(0, 4).map((slot, idx) => ({
+        ...slot,
+        resource: idx % 2 === 0 ? "Dr. Patel" : "Dr. Morales",
+      }));
+      if (active) setAvailableSlots(flat);
+    };
+    buildSlots(localBusy);
+    void fetchLiveBusyEvents(CRM_LOOK.basePath).then((liveBusy) => {
+      if (active && liveBusy.length > 0) {
+        buildSlots([...localBusy, ...liveBusy]);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -132,9 +257,9 @@ export function FunnelFlow({
     [visitType, insurance, concern, timeline],
   );
 
-  const selectedSlot = CHAIR_SLOTS.find((s) => s.id === selectedSlotId);
+  const selectedSlot = availableSlots.find((s) => s.id === selectedSlotId);
   const selectedSlotLabel = selectedSlot
-    ? `${selectedSlot.date} · ${selectedSlot.time} (${selectedSlot.provider})`
+    ? `${selectedSlot.dayLabel} · ${selectedSlot.timeLabel} (${selectedSlot.resource ?? "Dr. Patel"})`
     : undefined;
 
   const smsPreview = useMemo(
@@ -160,7 +285,15 @@ export function FunnelFlow({
       return;
     }
     setFormError(null);
+    clearFunnelDraft(DRAFT_KEY);
+    setDraftRestored(false);
     const id = `live-${Date.now()}`;
+
+    if (isHoneypotTripped(honeypot)) {
+      setSubmittedLeadId(id);
+      return;
+    }
+
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
 
     const newLead: CrmLead = {
@@ -191,20 +324,31 @@ export function FunnelFlow({
     onLeadSubmitted(newLead);
   }
 
-  function handleSelectSlot(slotId: string) {
-    setSelectedSlotId(slotId);
-    const slot = CHAIR_SLOTS.find((s) => s.id === slotId);
-    if (slot && submittedLeadId) {
-      onSlotBooked(
-        submittedLeadId,
-        `${slot.date} · ${slot.time} (${slot.provider})`,
-      );
+  function handleSelectSlot(slot: SlotOption) {
+    if (slot.busy) return;
+    setSelectedSlotId(slot.id);
+    const resource = slot.resource ?? "Dr. Patel";
+    const label = `${slot.dayLabel} · ${slot.timeLabel} (${resource})`;
+    if (submittedLeadId) {
+      onSlotBooked(submittedLeadId, {
+        label,
+        start: slot.start,
+        end: slot.end,
+        resource,
+      });
     }
   }
 
   function handleReset() {
+    clearFunnelDraft(DRAFT_KEY);
+    setDraftRestored(false);
     setSubmittedLeadId(null);
     setSelectedSlotId(null);
+    setHoneypot("");
+    setFirstName("");
+    setLastName("");
+    setEmail("");
+    setPhone("");
     setStep(0);
     setFormError(null);
     guide.reset();
@@ -240,13 +384,13 @@ export function FunnelFlow({
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-[12px] text-muted-inverse">Est. Total Fee</p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-pure">
-                  ${liveScore.estimatedCaseValue.toLocaleString()}
+                  {formatMoney(liveScore.estimatedCaseValue)}
                 </p>
               </div>
               <div className="rounded-2xl border border-lime/25 bg-lime/[0.06] p-4">
                 <p className="text-[12px] text-lime/90">Est. PPO Credit</p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-lime">
-                  −${liveScore.estimatedInsuranceSavings.toLocaleString()}
+                  −{formatMoney(liveScore.estimatedInsuranceSavings)}
                 </p>
               </div>
               <div className="col-span-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:col-span-1">
@@ -254,11 +398,11 @@ export function FunnelFlow({
                   Est. Patient Portion
                 </p>
                 <p className="mt-1.5 font-sans text-2xl font-semibold tabular-nums text-pure">
-                  ${liveScore.estimatedPatientPortion.toLocaleString()}
+                  {formatMoney(liveScore.estimatedPatientPortion)}
                 </p>
                 {liveScore.estimatedPatientPortion > 500 ? (
                   <p className="mt-0.5 text-[12px] text-lime">
-                    or ${liveScore.monthly0Apr}/mo (0% APR)
+                    or {formatMoney(liveScore.monthly0Apr)}/mo (0% APR)
                   </p>
                 ) : null}
               </div>
@@ -304,50 +448,63 @@ export function FunnelFlow({
               </p>
 
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                {CHAIR_SLOTS.map((slot) => {
-                  const active = selectedSlotId === slot.id;
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button" aria-pressed={active}
-                      onClick={() => handleSelectSlot(slot.id)}
-                      className={`flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-all ${
-                        active
-                          ? "border-charcoal bg-charcoal text-pure shadow-sm"
-                          : "border-line bg-pure text-ink hover:border-charcoal/40"
-                      }`}
-                    >
-                      <div>
-                        <p className="text-sm font-semibold">
-                          {slot.date} · {slot.time}
-                        </p>
-                        <p
-                          className={`mt-0.5 text-xs ${
-                            active ? "text-muted-inverse" : "text-muted-ink"
-                          }`}
-                        >
-                          {slot.provider} · Brookdale Suite
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[12px] ${
-                          active
-                            ? "bg-lime text-charcoal font-semibold"
-                            : "bg-pearl text-ink"
+                {availableSlots.length === 0 ? (
+                  <p className="rounded-2xl border border-line bg-pure px-4 py-3 text-xs text-muted-ink">
+                    Checking open chair times...
+                  </p>
+                ) : (
+                  availableSlots.map((slot) => {
+                    const active = selectedSlotId === slot.id;
+                    const provider = slot.resource ?? "Dr. Patel";
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        disabled={slot.busy}
+                        aria-pressed={active}
+                        onClick={() => handleSelectSlot(slot)}
+                        className={`flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-all ${
+                          slot.busy
+                            ? "cursor-not-allowed border-line bg-pearl/70 text-muted-ink opacity-60"
+                            : active
+                              ? "border-charcoal bg-charcoal text-pure shadow-sm"
+                              : "border-line bg-pure text-ink hover:border-charcoal/40"
                         }`}
                       >
-                        {active ? "Held" : "Hold"}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <div>
+                          <p className="text-sm font-semibold">
+                            {slot.dayLabel} · {slot.timeLabel}
+                          </p>
+                          <p
+                            className={`mt-0.5 text-xs ${
+                              active ? "text-muted-inverse" : "text-muted-ink"
+                            }`}
+                          >
+                            {provider} · Brookdale Suite
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[12px] ${
+                            slot.busy
+                              ? "bg-line text-muted-ink"
+                              : active
+                                ? "bg-lime text-charcoal font-semibold"
+                                : "bg-pearl text-ink"
+                          }`}
+                        >
+                          {slot.busy ? "Booked" : active ? "Held" : "Hold"}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
 
             {selectedSlot ? (
               <div className="mt-5 rounded-2xl border border-charcoal/10 bg-lime/40 px-4 py-3 text-xs font-medium text-charcoal">
-                Chair held for <strong>{selectedSlot.date}</strong> at{" "}
-                <strong>{selectedSlot.time}</strong>.
+                Chair held for <strong>{selectedSlot.dayLabel}</strong> at{" "}
+                <strong>{selectedSlot.timeLabel}</strong>.
               </div>
             ) : (
               <p className="mt-5 text-xs text-muted-ink">
@@ -357,7 +514,40 @@ export function FunnelFlow({
           </div>
         </div>
 
-        <NextSteps {...CRM_LOOK} name={firstName} message={smsPreview} />
+        <NextSteps
+          {...CRM_LOOK}
+          name={firstName}
+          message={smsPreview}
+          recipientEmail={email}
+          recipientPhone={phone}
+          calendarInvite={
+            selectedSlot
+              ? {
+                  title: `${liveScore.visitLabel} — Vela Dental`,
+                  start: selectedSlot.start,
+                  end: selectedSlot.end,
+                  location: "Brookdale Suite · Vela Dental Studio",
+                  description: `Patient: ${firstName} ${lastName}`.trim() + `\nInsurance: ${liveScore.insuranceLabel}\nProvider: ${selectedSlot.resource ?? "Dr. Patel"}`,
+                }
+              : null
+          }
+          receipt={{
+            title: "Vela Dental Estimate & Request",
+            referenceId: submittedLeadId,
+            summaryLines: [
+              { label: "Patient", value: `${firstName} ${lastName}`.trim() },
+              { label: "Visit type", value: liveScore.visitLabel },
+              { label: "Insurance", value: liveScore.insuranceLabel },
+              { label: "Est. total fee", value: formatMoney(liveScore.estimatedCaseValue) },
+              { label: "Est. PPO credit", value: `−${formatMoney(liveScore.estimatedInsuranceSavings)}` },
+              { label: "Est. patient portion", value: formatMoney(liveScore.estimatedPatientPortion) },
+              ...(selectedSlotLabel
+                ? [{ label: "Chair hold", value: selectedSlotLabel }]
+                : []),
+            ],
+            footer: "Demo estimate only — final coverage is confirmed prior to treatment.",
+          }}
+        />
       </div>
     );
   }
@@ -404,6 +594,19 @@ export function FunnelFlow({
             ))}
           </div>
         </div>
+
+        {draftRestored ? (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-pearl/70 px-3.5 py-2 text-xs text-muted-ink">
+            <span>Draft restored</span>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="font-semibold text-ink underline underline-offset-2 hover:text-charcoal"
+            >
+              Start over
+            </button>
+          </div>
+        ) : null}
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -459,7 +662,7 @@ export function FunnelFlow({
                           selected ? "text-lime" : "text-muted-ink"
                         }`}
                       >
-                        Est. plan value ~${option.baseValue.toLocaleString()}
+                        Est. plan value ~{formatMoney(option.baseValue)}
                       </p>
                     </button>
                   );
@@ -600,6 +803,8 @@ export function FunnelFlow({
                     Prefill sample patient
                   </button>
                 </div>
+
+                <HoneypotField value={honeypot} onChange={setHoneypot} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -753,7 +958,7 @@ export function FunnelFlow({
               <span className="text-muted-inverse">Est. total fee</span>
               <span className="font-medium tabular-nums text-pure">
                 {guide.picked("visit")
-                  ? `$${liveScore.estimatedCaseValue.toLocaleString()}`
+                  ? formatMoney(liveScore.estimatedCaseValue)
                   : "Not yet"}
               </span>
             </div>
@@ -761,7 +966,7 @@ export function FunnelFlow({
               <span className="text-muted-inverse">Est. PPO credit</span>
               <span className="font-medium tabular-nums text-lime">
                 {guide.picked("visit", "insurance")
-                  ? `−$${liveScore.estimatedInsuranceSavings.toLocaleString()}`
+                  ? `−${formatMoney(liveScore.estimatedInsuranceSavings)}`
                   : "Not yet"}
               </span>
             </div>
@@ -771,14 +976,14 @@ export function FunnelFlow({
               </span>
               <span className="font-sans text-xl font-semibold tabular-nums text-pure">
                 {guide.picked("visit", "insurance")
-                  ? `$${liveScore.estimatedPatientPortion.toLocaleString()}`
+                  ? formatMoney(liveScore.estimatedPatientPortion)
                   : "Not yet"}
               </span>
             </div>
             {guide.picked("visit", "insurance") &&
             liveScore.estimatedPatientPortion > 500 ? (
               <p className="text-right text-[12px] text-lime">
-                ≈ ${liveScore.monthly0Apr}/mo at 0% APR (12 mo)
+                ≈ {formatMoney(liveScore.monthly0Apr)}/mo at 0% APR (12 mo)
               </p>
             ) : null}
           </div>

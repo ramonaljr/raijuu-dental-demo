@@ -10,7 +10,7 @@ export default function FunnelPage() {
   return (
     <div className="min-h-screen bg-charcoal text-pure">
       {/* Cohesive Orvessa Charcoal + Lime Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal/95 backdrop-blur-md">
+      <header data-funnel-chrome className="sticky top-0 z-40 border-b border-white/10 bg-charcoal/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
             <Link
@@ -44,7 +44,7 @@ export default function FunnelPage() {
         </div>
       </header>
 
-      <main className="vela-grid-dark pb-16">
+      <main data-funnel-embed-shell className="vela-grid-dark pb-16">
         <Suspense
           fallback={
             <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
@@ -57,7 +57,9 @@ export default function FunnelPage() {
         </Suspense>
       </main>
 
-      <SiteFooter tone="dark" />
+      <div data-funnel-chrome>
+        <SiteFooter tone="dark" />
+      </div>
     </div>
   );
 }
