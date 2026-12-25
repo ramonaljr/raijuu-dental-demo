@@ -37,6 +37,7 @@ import {
   loadFunnelDraft,
   readBusyEvents,
   saveFunnelDraft,
+  subscribeBusyEvents,
   useFunnelCurrency,
   type SlotOption,
 } from "@/components/crm/funnel";
@@ -173,6 +174,10 @@ export function FunnelFlow({
 
   useEffect(() => {
     if (!draftHydrated || submittedLeadId) return;
+    const hasProgress =
+      step > 0 ||
+      [firstName, lastName, email, phone].some((v) => v.trim().length > 0);
+    if (!hasProgress) return;
     saveFunnelDraft<DentalDraftState>(DRAFT_KEY, {
       step,
       visitType,
@@ -200,8 +205,7 @@ export function FunnelFlow({
 
   useEffect(() => {
     let active = true;
-    const localBusy = readBusyEvents(CRM_LOOK.storageKey);
-    const buildSlots = (busyEvents: typeof localBusy) => {
+    const buildSlots = (busyEvents: ReturnType<typeof readBusyEvents>) => {
       const groups = generateUpcomingSlots({
         days: 2,
         includeWeekends: false,
@@ -215,14 +219,20 @@ export function FunnelFlow({
       }));
       if (active) setAvailableSlots(flat);
     };
-    buildSlots(localBusy);
-    void fetchLiveBusyEvents(CRM_LOOK.basePath).then((liveBusy) => {
-      if (active && liveBusy.length > 0) {
-        buildSlots([...localBusy, ...liveBusy]);
-      }
-    });
+    const refresh = () => {
+      const localBusy = readBusyEvents(CRM_LOOK.storageKey);
+      buildSlots(localBusy);
+      void fetchLiveBusyEvents(CRM_LOOK.basePath).then((liveBusy) => {
+        if (active && liveBusy.length > 0) {
+          buildSlots([...localBusy, ...liveBusy]);
+        }
+      });
+    };
+    refresh();
+    const unsubscribe = subscribeBusyEvents(CRM_LOOK.storageKey, refresh);
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 
@@ -345,6 +355,10 @@ export function FunnelFlow({
     setSubmittedLeadId(null);
     setSelectedSlotId(null);
     setHoneypot("");
+    setVisitType(validVisit);
+    setInsurance(validInsurance);
+    setConcern("routine-refresh");
+    setTimeline("asap");
     setFirstName("");
     setLastName("");
     setEmail("");

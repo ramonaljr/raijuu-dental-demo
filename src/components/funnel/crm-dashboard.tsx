@@ -632,6 +632,7 @@ const CONFIG: CrmConfig<DentalFunnelLead> = {
       age: lead.createdAt,
       slot: lead.chairSlot,
       live: lead.isLiveSubmission,
+      ...(lead.tags?.length ? { tags: lead.tags } : {}),
       values: {
         insurance: lead.insurance,
         cover: lead.estCoverage,
